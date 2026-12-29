@@ -26,6 +26,7 @@ TurboWarp 上で HTML を immutable な構造化フラグメントとして組�
 - 危険なタグ名、`on*` 属性、実行可能 URL scheme を拒否します。
 - validation なしの HTML 化と、validation して直近 error を保持する HTML 化を選べます。
 - `img` や `input` などの void element を HTML セマンティクスに沿って出力します。
+- C型ブロックを、タグと同じ形に重ねてページや部品を組み立てられます。このブロックだけは、サンドボックスなしでの読み込みが必要です。サンドボックス内では、値ブロックだけを使えます。
 - 教育用途の CSS は専用の `style [CSS]` ブロックで記述できます。
 - Scratch、TurboWarp、同一サイト上の TurboWarp Packager HTML 作品を再生する専用 iframe ブロックを提供します。
 - ブロックなしで使える TypeScript composition API も `src/html.ts` から提供します。
@@ -46,7 +47,7 @@ CSS を使う場合は、要素に `class` 属性を付け、`head` 内の `styl
 parse HTML (render HTML (fragment)) as document [doc]
 ```
 
-Document Dataは解析したHTMLをelement・text・commentのノードの木として保持し、子は常に平らな`children`配列に並びます。位置を指定してtextを読み取り・置き換えるblockがあります。2つの拡張はnpmパッケージ依存を持たず、描画した文字列だけを受け渡すため、この拡張はサンドボックス内のまま動作します。Document Data自体はサンドボックスなしで動作します。
+Document Dataは解析したHTMLをelement・text・commentのノードの木として保持し、子は常に平らな`children`配列に並びます。位置を指定してtextを読み取り・置き換えるblockがあります。2つの拡張はnpmパッケージ依存を持たず、描画した文字列だけを受け渡すため、この拡張の値ブロックはサンドボックス内のまま動作します。Document Data自体はサンドボックスなしで動作します。
 
 ## 開発
 

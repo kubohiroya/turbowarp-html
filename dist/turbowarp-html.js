@@ -23,6 +23,116 @@ var block_definitions_default = {
 	extensionName: "TurboWarp HTML",
 	blocks: [
 		{
+			"opcode": "buildPage",
+			"blockType": "LOOP",
+			"text": "build page [NAME] titled [TITLE]",
+			"description": "Builds a whole page from the blocks inside, with its head and body.",
+			"arguments": {
+				"NAME": {
+					"type": "STRING",
+					"defaultValue": "page"
+				},
+				"TITLE": {
+					"type": "STRING",
+					"defaultValue": "My page"
+				}
+			}
+		},
+		{
+			"opcode": "buildPart",
+			"blockType": "LOOP",
+			"text": "build part [NAME]",
+			"description": "Builds a piece of HTML from the blocks inside, to place in a page or another part.",
+			"arguments": { "NAME": {
+				"type": "STRING",
+				"defaultValue": "card"
+			} }
+		},
+		{
+			"opcode": "nestElement",
+			"blockType": "LOOP",
+			"text": "[TAG]",
+			"description": "Adds an element that contains what the blocks inside add.",
+			"arguments": { "TAG": {
+				"type": "STRING",
+				"defaultValue": "section",
+				"menu": "tags"
+			} }
+		},
+		{
+			"opcode": "addElement",
+			"blockType": "COMMAND",
+			"text": "add [TAG] saying [CONTENT]",
+			"description": "Adds an element with text or an HTML fragment.",
+			"arguments": {
+				"TAG": {
+					"type": "STRING",
+					"defaultValue": "p",
+					"menu": "tags"
+				},
+				"CONTENT": {
+					"type": "STRING",
+					"defaultValue": "Hello"
+				}
+			}
+		},
+		{
+			"opcode": "addContent",
+			"blockType": "COMMAND",
+			"text": "add [CONTENT]",
+			"description": "Adds escaped text, or an HTML fragment from a reporter block.",
+			"arguments": { "CONTENT": {
+				"type": "STRING",
+				"defaultValue": "Hello"
+			} }
+		},
+		{
+			"opcode": "addPart",
+			"blockType": "COMMAND",
+			"text": "add part [NAME]",
+			"description": "Adds a part that was built before.",
+			"arguments": { "NAME": {
+				"type": "STRING",
+				"defaultValue": "card"
+			} }
+		},
+		{
+			"opcode": "setElementAttribute",
+			"blockType": "COMMAND",
+			"text": "set [NAME] of this element to [VALUE]",
+			"description": "Sets a safe attribute of the element that surrounds the block.",
+			"arguments": {
+				"NAME": {
+					"type": "STRING",
+					"defaultValue": "class"
+				},
+				"VALUE": {
+					"type": "STRING",
+					"defaultValue": "card"
+				}
+			}
+		},
+		{
+			"opcode": "addStyle",
+			"blockType": "COMMAND",
+			"text": "add style [CSS]",
+			"description": "Adds CSS to the head of the page, or to the part.",
+			"arguments": { "CSS": {
+				"type": "STRING",
+				"defaultValue": ".card { color: red; }"
+			} }
+		},
+		{
+			"opcode": "builtHtml",
+			"blockType": "REPORTER",
+			"text": "HTML of [NAME]",
+			"description": "Returns the final HTML text of a page or part that was built before.",
+			"arguments": { "NAME": {
+				"type": "STRING",
+				"defaultValue": "page"
+			} }
+		},
+		{
 			"opcode": "text",
 			"blockType": "REPORTER",
 			"text": "text [TEXT]",
@@ -535,7 +645,35 @@ var block_definitions_default = {
 				"defaultValue": "Submit"
 			} }
 		}
-	]
+	],
+	menus: { "tags": {
+		"acceptReporters": true,
+		"items": [
+			"header",
+			"main",
+			"footer",
+			"nav",
+			"section",
+			"article",
+			"div",
+			"h1",
+			"h2",
+			"h3",
+			"p",
+			"span",
+			"a",
+			"ul",
+			"ol",
+			"li",
+			"table",
+			"tr",
+			"th",
+			"td",
+			"form",
+			"label",
+			"button"
+		]
+	} }
 };
 //#endregion
 //#region src/japanese.ts
@@ -545,6 +683,15 @@ var block_definitions_default = {
 * share that function, and would erase each other's labels.
 */
 var japanese = {
+	buildPage: "ページ [NAME] を組み立てる 題名 [TITLE]",
+	buildPart: "部品 [NAME] を組み立てる",
+	nestElement: "[TAG]",
+	addElement: "[TAG] に [CONTENT] と書く",
+	addContent: "[CONTENT] を置く",
+	addPart: "部品 [NAME] を置く",
+	setElementAttribute: "このタグの [NAME] を [VALUE] にする",
+	addStyle: "見た目 [CSS] を加える",
+	builtHtml: "[NAME] の HTML",
 	text: "文字 [TEXT]",
 	element: "要素 [TAG] 中身 [CONTENT]",
 	withAttribute: "[ELEMENT] の属性 [NAME] を [VALUE] にしたもの",
@@ -589,6 +736,32 @@ var japanese = {
 	select: "選択メニュー [CONTENT]",
 	option: "選択肢 [CONTENT]",
 	button: "ボタン [CONTENT]"
+};
+/** What each tag in the menu is for. The menu shows it before the tag. */
+var japaneseTags = {
+	header: "見出し部分",
+	main: "本文",
+	footer: "下の部分",
+	nav: "案内",
+	section: "区切り",
+	article: "記事",
+	div: "まとまり",
+	h1: "見出し1",
+	h2: "見出し2",
+	h3: "見出し3",
+	p: "段落",
+	span: "文中のまとまり",
+	a: "リンク",
+	ul: "箇条書き",
+	ol: "番号付きの一覧",
+	li: "一覧の項目",
+	table: "表",
+	tr: "表の行",
+	th: "表の見出し",
+	td: "表のセル",
+	form: "入力フォーム",
+	label: "入力欄の名前",
+	button: "ボタン"
 };
 var japaneseName = "HTML の組み立て";
 /** Whether the editor shows Japanese. Read on every call, because the language can change. */
@@ -994,18 +1167,167 @@ function escapeAttribute(value) {
 	return escapeText(value).replace(/"/gu, "&quot;");
 }
 //#endregion
+//#region src/tree.ts
+/** Builds HTML from the order in which C-shaped blocks open and close, one tree for each script. */
+var HtmlTree = class {
+	constructor() {
+		this.open = [];
+	}
+	get depth() {
+		return this.open.length;
+	}
+	openPart() {
+		this.open.push({
+			shell: void 0,
+			content: empty
+		});
+	}
+	openPage({ title }) {
+		if (this.open.length > 0) throw new TypeError("A page cannot be built inside other HTML.");
+		this.head = [
+			withAttribute(element("meta"), "charset", "utf-8"),
+			withAttribute(withAttribute(element("meta"), "name", "viewport"), "content", "width=device-width"),
+			element("title", {
+				kind: "text",
+				value: title
+			})
+		].reduce(concat, empty);
+		this.open.push({
+			shell: element("body"),
+			content: empty
+		});
+	}
+	openElement(tagName) {
+		const shell = element(tagName);
+		this.requireContainer();
+		this.open.push({
+			shell,
+			content: empty
+		});
+	}
+	add(fragment) {
+		const node = this.requireContainer();
+		node.content = concat(node.content, fragment);
+	}
+	setAttribute(name, value) {
+		const node = this.current();
+		if (!node.shell) throw new TypeError("Attributes can only be set inside an element.");
+		node.shell = withAttribute(node.shell, name, value);
+	}
+	/** Styles belong to the head of a page. A part has no head, so it keeps them where they are. */
+	addStyle(css) {
+		const style = element("style", {
+			kind: "text",
+			value: css
+		});
+		this.current();
+		if (this.head) this.head = concat(this.head, style);
+		else this.add(style);
+	}
+	/** Close everything opened after `depth`, and return the outermost result. */
+	closeTo(depth) {
+		let closed = empty;
+		while (this.open.length > depth) {
+			const { shell, content } = this.current();
+			closed = shell ? {
+				...shell,
+				children: element(shell.tagName, content).children
+			} : content;
+			this.open.pop();
+			if (this.open.length > depth) this.add(closed);
+		}
+		return closed;
+	}
+	/** Close the page opened at the bottom, with its head. */
+	closePage() {
+		const body = this.closeTo(0);
+		const head = element("head", this.head ?? empty);
+		this.head = void 0;
+		return element("html", [head, body]);
+	}
+	current() {
+		const node = this.open.at(-1);
+		if (!node) throw new TypeError("This block must be inside a block that builds HTML.");
+		return node;
+	}
+	requireContainer() {
+		const node = this.current();
+		if (node.shell && isVoidElement(node.shell.tagName)) throw new TypeError(`${node.shell.tagName} cannot contain other HTML.`);
+		return node;
+	}
+};
+//#endregion
 //#region src/extension.ts
 var SERIALIZED_PREFIX = "turbowarp-html:v1:";
+var DOCTYPE = "<!doctype html>";
 var blockDefinitions = block_definitions_default.blocks;
+/** Blocks that build a tree follow the running script, which a sandboxed extension cannot see. */
+var treeOpcodes = /* @__PURE__ */ new Set([
+	"buildPage",
+	"buildPart",
+	"nestElement",
+	"addElement",
+	"addContent",
+	"addPart",
+	"setElementAttribute",
+	"addStyle",
+	"builtHtml"
+]);
 var HtmlExtension = class {
+	constructor() {
+		this.trees = /* @__PURE__ */ new WeakMap();
+		this.builtByThread = /* @__PURE__ */ new WeakMap();
+		this.built = /* @__PURE__ */ new Map();
+	}
 	getInfo() {
 		return {
 			id: extensionConfig.id,
 			name: isJapanese(Scratch.translate) ? japaneseName : Scratch.translate(block_definitions_default.extensionName),
 			docsURI: extensionConfig.docsURI,
 			blockIconURI: extensionConfig.blockIconURI,
-			blocks: blockDefinitions.map((block) => this.toScratchBlock(block))
+			blocks: blockDefinitions.filter((block) => Scratch.extensions.unsandboxed || !treeOpcodes.has(block.opcode)).map((block) => this.toScratchBlock(block)),
+			menus: { tags: {
+				acceptReporters: block_definitions_default.menus.tags.acceptReporters,
+				items: this.tagItems()
+			} }
 		};
+	}
+	buildPage(args, util) {
+		this.nest(util, (tree) => tree.openPage({ title: Scratch.Cast.toString(args.TITLE) }), (tree) => this.keep(util, args.NAME, {
+			fragment: tree.closePage(),
+			isPage: true
+		}));
+	}
+	buildPart(args, util) {
+		this.nest(util, (tree) => tree.openPart(), (tree, depth) => this.keep(util, args.NAME, {
+			fragment: tree.closeTo(depth),
+			isPage: false
+		}));
+	}
+	nestElement(args, util) {
+		this.nest(util, (tree) => tree.openElement(Scratch.Cast.toString(args.TAG)), (tree, depth) => tree.add(tree.closeTo(depth)));
+	}
+	addElement(args, util) {
+		this.treeOf(util).add(element(Scratch.Cast.toString(args.TAG), decodeOrText(args.CONTENT)));
+	}
+	addContent(args, util) {
+		this.treeOf(util).add(decodeOrText(args.CONTENT));
+	}
+	addPart(args, util) {
+		const part = this.find(util, args.NAME);
+		if (!part) throw new TypeError(`No part named ${Scratch.Cast.toString(args.NAME)} has been built.`);
+		if (part.isPage) throw new TypeError("A page cannot be placed inside other HTML.");
+		this.treeOf(util).add(part.fragment);
+	}
+	setElementAttribute(args, util) {
+		this.treeOf(util).setAttribute(Scratch.Cast.toString(args.NAME), Scratch.Cast.toString(args.VALUE));
+	}
+	addStyle(args, util) {
+		this.treeOf(util).addStyle(Scratch.Cast.toString(args.CSS));
+	}
+	builtHtml(args, util) {
+		const built = this.find(util, args.NAME);
+		return built ? `${built.isPage ? DOCTYPE : ""}${render(built.fragment)}` : "";
 	}
 	text(args) {
 		return encode(text(Scratch.Cast.toString(args.TEXT)));
@@ -1139,14 +1461,53 @@ var HtmlExtension = class {
 	button(args) {
 		return encode(button(decodeOrText(args.CONTENT)));
 	}
+	/** Runs twice for each use of a C-shaped block: before the blocks inside, and after them. */
+	nest(util, open, close) {
+		const tree = this.treeOf(util);
+		const depth = util.stackFrame.htmlDepth;
+		if (typeof depth === "number") {
+			delete util.stackFrame.htmlDepth;
+			close(tree, depth);
+			return;
+		}
+		const before = tree.depth;
+		open(tree);
+		util.stackFrame.htmlDepth = before;
+		util.startBranch(1, "immediate");
+	}
+	treeOf(util) {
+		const tree = this.trees.get(util.thread) ?? new HtmlTree();
+		this.trees.set(util.thread, tree);
+		return tree;
+	}
+	keep(util, name, built) {
+		const key = Scratch.Cast.toString(name);
+		const own = this.builtByThread.get(util.thread) ?? /* @__PURE__ */ new Map();
+		this.builtByThread.set(util.thread, own.set(key, built));
+		this.built.set(key, built);
+	}
+	find(util, name) {
+		const key = Scratch.Cast.toString(name);
+		return this.builtByThread.get(util.thread)?.get(key) ?? this.built.get(key);
+	}
+	tagItems() {
+		const tags = block_definitions_default.menus.tags.items;
+		if (!isJapanese(Scratch.translate)) return tags;
+		return tags.map((value) => ({
+			text: `${japaneseTags[value] ?? ""} ${value}`.trim(),
+			value
+		}));
+	}
 	toScratchBlock(block) {
 		return {
 			opcode: block.opcode,
 			blockType: Scratch.BlockType[block.blockType],
 			text: (isJapanese(Scratch.translate) ? japanese[block.opcode] : void 0) ?? Scratch.translate(block.text),
+			...block.blockType === "LOOP" ? { branchIconURI: null } : {},
 			arguments: Object.fromEntries(Object.entries(block.arguments).map(([name, argument]) => [name, {
 				type: Scratch.ArgumentType[argument.type],
-				defaultValue: argument.defaultValue
+				defaultValue: argument.defaultValue,
+				...argument.menu === void 0 ? {} : { menu: argument.menu }
 			}]))
 		};
 	}

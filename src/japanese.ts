@@ -4,6 +4,15 @@
  * share that function, and would erase each other's labels.
  */
 export const japanese: Readonly<Record<string, string>> = {
+  buildPage: 'ページ [NAME] を組み立てる 題名 [TITLE]',
+  buildPart: '部品 [NAME] を組み立てる',
+  nestElement: '[TAG]',
+  addElement: '[TAG] に [CONTENT] と書く',
+  addContent: '[CONTENT] を置く',
+  addPart: '部品 [NAME] を置く',
+  setElementAttribute: 'このタグの [NAME] を [VALUE] にする',
+  addStyle: '見た目 [CSS] を加える',
+  builtHtml: '[NAME] の HTML',
   text: '文字 [TEXT]',
   element: '要素 [TAG] 中身 [CONTENT]',
   withAttribute: '[ELEMENT] の属性 [NAME] を [VALUE] にしたもの',
@@ -48,6 +57,33 @@ export const japanese: Readonly<Record<string, string>> = {
   select: '選択メニュー [CONTENT]',
   option: '選択肢 [CONTENT]',
   button: 'ボタン [CONTENT]'
+};
+
+/** What each tag in the menu is for. The menu shows it before the tag. */
+export const japaneseTags: Readonly<Record<string, string>> = {
+  header: '見出し部分',
+  main: '本文',
+  footer: '下の部分',
+  nav: '案内',
+  section: '区切り',
+  article: '記事',
+  div: 'まとまり',
+  h1: '見出し1',
+  h2: '見出し2',
+  h3: '見出し3',
+  p: '段落',
+  span: '文中のまとまり',
+  a: 'リンク',
+  ul: '箇条書き',
+  ol: '番号付きの一覧',
+  li: '一覧の項目',
+  table: '表',
+  tr: '表の行',
+  th: '表の見出し',
+  td: '表のセル',
+  form: '入力フォーム',
+  label: '入力欄の名前',
+  button: 'ボタン'
 };
 
 export const japaneseName = 'HTML の組み立て';

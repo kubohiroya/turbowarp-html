@@ -3,11 +3,90 @@
   "id": "kubohiroyahtml",
   "blocks": [
     {
+      "opcode": "addContent",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "CONTENT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "addElement",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "CONTENT",
+          "type": "STRING"
+        },
+        {
+          "id": "TAG",
+          "type": "STRING",
+          "menu": "tags"
+        }
+      ]
+    },
+    {
+      "opcode": "addPart",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "NAME",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "addStyle",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "CSS",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
       "opcode": "body",
       "blockType": "REPORTER",
       "arguments": [
         {
           "id": "CONTENT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "buildPage",
+      "blockType": "LOOP",
+      "arguments": [
+        {
+          "id": "NAME",
+          "type": "STRING"
+        },
+        {
+          "id": "TITLE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "buildPart",
+      "blockType": "LOOP",
+      "arguments": [
+        {
+          "id": "NAME",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "builtHtml",
+      "blockType": "REPORTER",
+      "arguments": [
+        {
+          "id": "NAME",
           "type": "STRING"
         }
       ]
@@ -238,6 +317,17 @@
       ]
     },
     {
+      "opcode": "nestElement",
+      "blockType": "LOOP",
+      "arguments": [
+        {
+          "id": "TAG",
+          "type": "STRING",
+          "menu": "tags"
+        }
+      ]
+    },
+    {
       "opcode": "ol",
       "blockType": "REPORTER",
       "arguments": [
@@ -337,6 +427,20 @@
       "arguments": [
         {
           "id": "CONTENT",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "setElementAttribute",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "NAME",
+          "type": "STRING"
+        },
+        {
+          "id": "VALUE",
           "type": "STRING"
         }
       ]
@@ -492,5 +596,10 @@
       ]
     }
   ],
-  "menus": []
+  "menus": [
+    {
+      "id": "tags",
+      "acceptReporters": true
+    }
+  ]
 }
