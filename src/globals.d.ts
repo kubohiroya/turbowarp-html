@@ -3,6 +3,8 @@ interface TurboWarpExtension {
 }
 
 interface ScratchTranslate {
+  /** The language of the editor, such as `ja`. */
+  readonly language?: string;
   (text: string): string;
   (message: {default: string; description?: string}, placeholders?: Record<string, string | number>): string;
 }

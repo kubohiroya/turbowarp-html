@@ -538,6 +538,64 @@ var block_definitions_default = {
 	]
 };
 //#endregion
+//#region src/japanese.ts
+/**
+* The Japanese labels of every block, by opcode. They are chosen here rather than registered with
+* `Scratch.translate.setup`, which replaces every registered message: extensions bundled into one
+* share that function, and would erase each other's labels.
+*/
+var japanese = {
+	text: "文字 [TEXT]",
+	element: "要素 [TAG] 中身 [CONTENT]",
+	withAttribute: "[ELEMENT] の属性 [NAME] を [VALUE] にしたもの",
+	concat: "[LEFT] の次に [RIGHT]",
+	render: "HTML [FRAGMENT] の文字列",
+	renderWithValidation: "検査した HTML [FRAGMENT] の文字列",
+	lastValidationErrors: "直前の HTML の検査で見つかった誤り",
+	lastRenderHasValidationErrors: "直前の HTML に誤りがある",
+	validateHtml: "HTML [FRAGMENT] の検査結果",
+	isValidHtml: "HTML [FRAGMENT] は正しい",
+	link: "リンク [CONTENT] 行き先 [URL]",
+	externalLink: "新しいタブで開くリンク [CONTENT] 行き先 [URL]",
+	image: "画像 [SRC] 説明 [ALT]",
+	turbowarpProjectFrame: "TurboWarp の作品 [PROJECT_ID] 題名 [TITLE] 幅 [WIDTH] 高さ [HEIGHT]",
+	scratchProjectFrame: "Scratch の作品 [PROJECT_ID] 題名 [TITLE] 幅 [WIDTH] 高さ [HEIGHT]",
+	packagedProjectFrame: "書き出した作品 [SRC] 題名 [TITLE] 幅 [WIDTH] 高さ [HEIGHT]",
+	html: "ページ全体 [CONTENT]",
+	head: "ページの情報 [CONTENT]",
+	body: "ページの本文 [CONTENT]",
+	title: "ページの題名 [CONTENT]",
+	style: "見た目の指定 [CSS]",
+	h1: "見出し1 [CONTENT]",
+	h2: "見出し2 [CONTENT]",
+	h3: "見出し3 [CONTENT]",
+	h4: "見出し4 [CONTENT]",
+	h5: "見出し5 [CONTENT]",
+	h6: "見出し6 [CONTENT]",
+	p: "段落 [CONTENT]",
+	div: "まとまり [CONTENT]",
+	span: "文中のまとまり [CONTENT]",
+	ul: "箇条書き [CONTENT]",
+	ol: "番号付きの一覧 [CONTENT]",
+	li: "一覧の項目 [CONTENT]",
+	table: "表 [CONTENT]",
+	tr: "表の行 [CONTENT]",
+	th: "表の見出し [CONTENT]",
+	td: "表のセル [CONTENT]",
+	form: "入力フォーム [CONTENT]",
+	label: "入力欄の名前 [CONTENT]",
+	input: "1行の入力欄",
+	textarea: "複数行の入力欄 [CONTENT]",
+	select: "選択メニュー [CONTENT]",
+	option: "選択肢 [CONTENT]",
+	button: "ボタン [CONTENT]"
+};
+var japaneseName = "HTML の組み立て";
+/** Whether the editor shows Japanese. Read on every call, because the language can change. */
+function isJapanese(translate) {
+	return /^ja(?:-|$)/iu.test(translate.language ?? "");
+}
+//#endregion
 //#region src/html.ts
 var empty = { kind: "empty" };
 var lastRenderValidationResult = {
@@ -943,7 +1001,7 @@ var HtmlExtension = class {
 	getInfo() {
 		return {
 			id: extensionConfig.id,
-			name: Scratch.translate(block_definitions_default.extensionName),
+			name: isJapanese(Scratch.translate) ? japaneseName : Scratch.translate(block_definitions_default.extensionName),
 			docsURI: extensionConfig.docsURI,
 			blockIconURI: extensionConfig.blockIconURI,
 			blocks: blockDefinitions.map((block) => this.toScratchBlock(block))
@@ -1085,7 +1143,7 @@ var HtmlExtension = class {
 		return {
 			opcode: block.opcode,
 			blockType: Scratch.BlockType[block.blockType],
-			text: Scratch.translate(block.text),
+			text: (isJapanese(Scratch.translate) ? japanese[block.opcode] : void 0) ?? Scratch.translate(block.text),
 			arguments: Object.fromEntries(Object.entries(block.arguments).map(([name, argument]) => [name, {
 				type: Scratch.ArgumentType[argument.type],
 				defaultValue: argument.defaultValue

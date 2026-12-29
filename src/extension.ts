@@ -1,5 +1,6 @@
 import {extensionConfig} from './config';
 import definitions from './block-definitions.json';
+import {isJapanese, japanese, japaneseName} from './japanese.js';
 import {
   body,
   button,
@@ -72,7 +73,7 @@ export class HtmlExtension implements TurboWarpExtension {
   public getInfo(): Record<string, unknown> {
     return {
       id: extensionConfig.id,
-      name: Scratch.translate(definitions.extensionName),
+      name: isJapanese(Scratch.translate) ? japaneseName : Scratch.translate(definitions.extensionName),
       docsURI: extensionConfig.docsURI,
       blockIconURI: extensionConfig.blockIconURI,
       blocks: blockDefinitions.map((block) => this.toScratchBlock(block))
@@ -296,7 +297,7 @@ export class HtmlExtension implements TurboWarpExtension {
     return {
       opcode: block.opcode,
       blockType: Scratch.BlockType[block.blockType],
-      text: Scratch.translate(block.text),
+      text: (isJapanese(Scratch.translate) ? japanese[block.opcode] : undefined) ?? Scratch.translate(block.text),
       arguments: Object.fromEntries(
         Object.entries(block.arguments).map(([name, argument]) => [
           name,
