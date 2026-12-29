@@ -25,6 +25,7 @@ Run `pnpm run samples:build` after source/bundle changes and `pnpm run samples:c
 - creates escaped text fragments, elements, attributes, and sibling sequences;
 - keeps intermediate values as a structured tree instead of concatenated raw HTML strings;
 - rejects unsafe tag names, event-handler attributes, and executable URL schemes;
+- builds pages and parts from C-shaped blocks that nest like the tags they add;
 - offers separate HTML render blocks with and without validation;
 - renders void elements such as `img` and `input` with HTML semantics;
 - provides dedicated blocks for Scratch, TurboWarp, and same-site TurboWarp Packager project iframes;
@@ -34,13 +35,24 @@ Run `pnpm run samples:build` after source/bundle changes and `pnpm run samples:c
 
 - Node.js 24 or newer;
 - pnpm through Corepack;
-- TurboWarp's unsandboxed extension option is not required.
+- TurboWarp's unsandboxed extension option is required only for the C-shaped blocks. Without it, the extension offers the reporter blocks alone.
 
 Text node content is escaped by default. Attribute values are quoted and escaped. The initial version intentionally has no raw HTML block.
 
 CSS can be authored with the dedicated `style [CSS]` block for educational use. Prefer applying `class` attributes to elements and defining those classes in a `style [CSS]` block inside `head`. JavaScript and event-handler attributes remain unsupported. CSS can still visually hide, overlay, or imitate interface elements, so load projects only from sources you trust.
 
 Generic `iframe` elements remain unsupported. Use the dedicated Scratch, TurboWarp, or same-site Packager project iframe blocks when you need playable project embeds.
+
+## Build HTML with C-shaped blocks
+
+`build page` and `build part` surround the blocks that add content. Inside them, a tag block surrounds what the element contains, and loops and conditions work as they do elsewhere.
+
+- `add [CONTENT]` escapes text, and accepts the value of a reporter block such as `image` or `link`.
+- `add style` puts CSS in the head of the page, or in the part.
+- `HTML of [NAME]` returns the final text. A script sees what it built itself before what other scripts built with the same name.
+- The blocks belong to the script that runs them. A broadcast starts another script, so its blocks cannot add to this one. Use custom blocks instead.
+
+On hosts that support it, closing a tag does not wait for the next frame. On others the result is the same, but a tag takes up to a frame while the stage is being redrawn, except in custom blocks that run without screen refresh.
 
 ## Installation
 
@@ -78,6 +90,99 @@ const responseBody = render(page);
 ## Block reference
 
 <!-- BEGIN GENERATED BLOCKS -->
+
+### `build page [NAME] titled [TITLE]`
+
+Builds a whole page from the blocks inside, with its head and body.
+
+| Property | Value |
+|---|---|
+| Type | Loop |
+| Opcode | `buildPage` |
+| `NAME` | String, default: `page` |
+| `TITLE` | String, default: `My page` |
+
+### `build part [NAME]`
+
+Builds a piece of HTML from the blocks inside, to place in a page or another part.
+
+| Property | Value |
+|---|---|
+| Type | Loop |
+| Opcode | `buildPart` |
+| `NAME` | String, default: `card` |
+
+### `[TAG]`
+
+Adds an element that contains what the blocks inside add.
+
+| Property | Value |
+|---|---|
+| Type | Loop |
+| Opcode | `nestElement` |
+| `TAG` | String, default: `section` |
+
+### `add [TAG] saying [CONTENT]`
+
+Adds an element with text or an HTML fragment.
+
+| Property | Value |
+|---|---|
+| Type | Command |
+| Opcode | `addElement` |
+| `TAG` | String, default: `p` |
+| `CONTENT` | String, default: `Hello` |
+
+### `add [CONTENT]`
+
+Adds escaped text, or an HTML fragment from a reporter block.
+
+| Property | Value |
+|---|---|
+| Type | Command |
+| Opcode | `addContent` |
+| `CONTENT` | String, default: `Hello` |
+
+### `add part [NAME]`
+
+Adds a part that was built before.
+
+| Property | Value |
+|---|---|
+| Type | Command |
+| Opcode | `addPart` |
+| `NAME` | String, default: `card` |
+
+### `set [NAME] of this element to [VALUE]`
+
+Sets a safe attribute of the element that surrounds the block.
+
+| Property | Value |
+|---|---|
+| Type | Command |
+| Opcode | `setElementAttribute` |
+| `NAME` | String, default: `class` |
+| `VALUE` | String, default: `card` |
+
+### `add style [CSS]`
+
+Adds CSS to the head of the page, or to the part.
+
+| Property | Value |
+|---|---|
+| Type | Command |
+| Opcode | `addStyle` |
+| `CSS` | String, default: `.card { color: red; }` |
+
+### `HTML of [NAME]`
+
+Returns the final HTML text of a page or part that was built before.
+
+| Property | Value |
+|---|---|
+| Type | Reporter |
+| Opcode | `builtHtml` |
+| `NAME` | String, default: `page` |
 
 ### `text [TEXT]`
 

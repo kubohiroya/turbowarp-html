@@ -3,7 +3,8 @@ import {HtmlExtension} from '../src/extension.js';
 
 beforeEach(() => {
   vi.stubGlobal('Scratch', {
-    BlockType: {REPORTER: 'reporter', BOOLEAN: 'boolean'},
+    extensions: {unsandboxed: true},
+    BlockType: {REPORTER: 'reporter', BOOLEAN: 'boolean', COMMAND: 'command', LOOP: 'loop'},
     ArgumentType: {STRING: 'string'},
     Cast: {
       toString: (value: unknown) => String(value),

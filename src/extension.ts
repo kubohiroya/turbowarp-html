@@ -1,5 +1,6 @@
 import {extensionConfig} from './config';
 import definitions from './block-definitions.json';
+import {isJapanese, japanese, japaneseName, japaneseTags} from './japanese.js';
 import {
   body,
   button,
@@ -48,13 +49,15 @@ import {
   withAttribute,
   type HtmlFragment
 } from './html';
+import {HtmlTree} from './tree.js';
 
-type BlockTypeName = 'REPORTER' | 'BOOLEAN';
+type BlockTypeName = 'REPORTER' | 'BOOLEAN' | 'COMMAND' | 'LOOP';
 type ArgumentTypeName = 'STRING';
 
 interface DefinitionArgument {
   type: ArgumentTypeName;
   defaultValue: string;
+  menu?: string;
 }
 
 interface BlockDefinition {
@@ -66,17 +69,87 @@ interface BlockDefinition {
 }
 
 const SERIALIZED_PREFIX = 'turbowarp-html:v1:';
+const DOCTYPE = '<!doctype html>';
 const blockDefinitions = definitions.blocks as readonly BlockDefinition[];
+/** Blocks that build a tree follow the running script, which a sandboxed extension cannot see. */
+const treeOpcodes: ReadonlySet<string> = new Set([
+  'buildPage', 'buildPart', 'nestElement', 'addElement', 'addContent', 'addPart', 'setElementAttribute', 'addStyle', 'builtHtml'
+]);
+
+interface Built {
+  readonly fragment: HtmlFragment;
+  readonly isPage: boolean;
+}
 
 export class HtmlExtension implements TurboWarpExtension {
+  private readonly trees = new WeakMap<object, HtmlTree>();
+  /** What each script built. Scripts that answer requests at the same time use the same names. */
+  private readonly builtByThread = new WeakMap<object, Map<string, Built>>();
+  private readonly built = new Map<string, Built>();
+
   public getInfo(): Record<string, unknown> {
     return {
       id: extensionConfig.id,
-      name: Scratch.translate(definitions.extensionName),
+      name: isJapanese(Scratch.translate) ? japaneseName : Scratch.translate(definitions.extensionName),
       docsURI: extensionConfig.docsURI,
       blockIconURI: extensionConfig.blockIconURI,
-      blocks: blockDefinitions.map((block) => this.toScratchBlock(block))
+      blocks: blockDefinitions
+        .filter((block) => Scratch.extensions.unsandboxed || !treeOpcodes.has(block.opcode))
+        .map((block) => this.toScratchBlock(block)),
+      menus: {tags: {acceptReporters: definitions.menus.tags.acceptReporters, items: this.tagItems()}}
     };
+  }
+
+  public buildPage(args: {NAME: unknown; TITLE: unknown}, util: ScratchBlockUtility): void {
+    this.nest(
+      util,
+      (tree) => tree.openPage({title: Scratch.Cast.toString(args.TITLE)}),
+      (tree) => this.keep(util, args.NAME, {fragment: tree.closePage(), isPage: true})
+    );
+  }
+
+  public buildPart(args: {NAME: unknown}, util: ScratchBlockUtility): void {
+    this.nest(
+      util,
+      (tree) => tree.openPart(),
+      (tree, depth) => this.keep(util, args.NAME, {fragment: tree.closeTo(depth), isPage: false})
+    );
+  }
+
+  public nestElement(args: {TAG: unknown}, util: ScratchBlockUtility): void {
+    this.nest(
+      util,
+      (tree) => tree.openElement(Scratch.Cast.toString(args.TAG)),
+      (tree, depth) => tree.add(tree.closeTo(depth))
+    );
+  }
+
+  public addElement(args: {TAG: unknown; CONTENT: unknown}, util: ScratchBlockUtility): void {
+    this.treeOf(util).add(element(Scratch.Cast.toString(args.TAG), decodeOrText(args.CONTENT)));
+  }
+
+  public addContent(args: {CONTENT: unknown}, util: ScratchBlockUtility): void {
+    this.treeOf(util).add(decodeOrText(args.CONTENT));
+  }
+
+  public addPart(args: {NAME: unknown}, util: ScratchBlockUtility): void {
+    const part = this.find(util, args.NAME);
+    if (!part) throw new TypeError(`No part named ${Scratch.Cast.toString(args.NAME)} has been built.`);
+    if (part.isPage) throw new TypeError('A page cannot be placed inside other HTML.');
+    this.treeOf(util).add(part.fragment);
+  }
+
+  public setElementAttribute(args: {NAME: unknown; VALUE: unknown}, util: ScratchBlockUtility): void {
+    this.treeOf(util).setAttribute(Scratch.Cast.toString(args.NAME), Scratch.Cast.toString(args.VALUE));
+  }
+
+  public addStyle(args: {CSS: unknown}, util: ScratchBlockUtility): void {
+    this.treeOf(util).addStyle(Scratch.Cast.toString(args.CSS));
+  }
+
+  public builtHtml(args: {NAME: unknown}, util: ScratchBlockUtility): string {
+    const built = this.find(util, args.NAME);
+    return built ? `${built.isPage ? DOCTYPE : ''}${render(built.fragment)}` : '';
   }
 
   public text(args: {TEXT: unknown}): string {
@@ -292,17 +365,63 @@ export class HtmlExtension implements TurboWarpExtension {
     return encode(button(decodeOrText(args.CONTENT)));
   }
 
+  /** Runs twice for each use of a C-shaped block: before the blocks inside, and after them. */
+  private nest(
+    util: ScratchBlockUtility,
+    open: (tree: HtmlTree) => void,
+    close: (tree: HtmlTree, depth: number) => void
+  ): void {
+    const tree = this.treeOf(util);
+    const depth = util.stackFrame.htmlDepth;
+    if (typeof depth === 'number') {
+      delete util.stackFrame.htmlDepth;
+      close(tree, depth);
+      return;
+    }
+    const before = tree.depth;
+    open(tree);
+    util.stackFrame.htmlDepth = before;
+    util.startBranch(1, 'immediate');
+  }
+
+  private treeOf(util: ScratchBlockUtility): HtmlTree {
+    const tree = this.trees.get(util.thread) ?? new HtmlTree();
+    this.trees.set(util.thread, tree);
+    return tree;
+  }
+
+  private keep(util: ScratchBlockUtility, name: unknown, built: Built): void {
+    const key = Scratch.Cast.toString(name);
+    const own = this.builtByThread.get(util.thread) ?? new Map<string, Built>();
+    this.builtByThread.set(util.thread, own.set(key, built));
+    this.built.set(key, built);
+  }
+
+  private find(util: ScratchBlockUtility, name: unknown): Built | undefined {
+    const key = Scratch.Cast.toString(name);
+    return this.builtByThread.get(util.thread)?.get(key) ?? this.built.get(key);
+  }
+
+  private tagItems(): unknown[] {
+    const tags = definitions.menus.tags.items;
+    if (!isJapanese(Scratch.translate)) return tags;
+    return tags.map((value) => ({text: `${japaneseTags[value] ?? ''} ${value}`.trim(), value}));
+  }
+
   private toScratchBlock(block: BlockDefinition): Record<string, unknown> {
     return {
       opcode: block.opcode,
       blockType: Scratch.BlockType[block.blockType],
-      text: Scratch.translate(block.text),
+      text: (isJapanese(Scratch.translate) ? japanese[block.opcode] : undefined) ?? Scratch.translate(block.text),
+      // These blocks run once, so they do not show the arrow of a loop.
+      ...(block.blockType === 'LOOP' ? {branchIconURI: null} : {}),
       arguments: Object.fromEntries(
         Object.entries(block.arguments).map(([name, argument]) => [
           name,
           {
             type: Scratch.ArgumentType[argument.type],
-            defaultValue: argument.defaultValue
+            defaultValue: argument.defaultValue,
+            ...(argument.menu === undefined ? {} : {menu: argument.menu})
           }
         ])
       )

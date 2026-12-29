@@ -2,11 +2,138 @@
   "extensionName": "TurboWarp HTML",
   "blocks": [
     {
+      "opcode": "buildPage",
+      "blockType": "LOOP",
+      "text": "build page [NAME] titled [TITLE]",
+      "description": "Builds a whole page from the blocks inside, with its head and body.",
+      "arguments": {
+        "NAME": {
+          "type": "STRING",
+          "defaultValue": "page"
+        },
+        "TITLE": {
+          "type": "STRING",
+          "defaultValue": "My page"
+        }
+      }
+    },
+    {
+      "opcode": "buildPart",
+      "blockType": "LOOP",
+      "text": "build part [NAME]",
+      "description": "Builds a piece of HTML from the blocks inside, to place in a page or another part.",
+      "arguments": {
+        "NAME": {
+          "type": "STRING",
+          "defaultValue": "card"
+        }
+      }
+    },
+    {
+      "opcode": "nestElement",
+      "blockType": "LOOP",
+      "text": "[TAG]",
+      "description": "Adds an element that contains what the blocks inside add.",
+      "arguments": {
+        "TAG": {
+          "type": "STRING",
+          "defaultValue": "section",
+          "menu": "tags"
+        }
+      }
+    },
+    {
+      "opcode": "addElement",
+      "blockType": "COMMAND",
+      "text": "add [TAG] saying [CONTENT]",
+      "description": "Adds an element with text or an HTML fragment.",
+      "arguments": {
+        "TAG": {
+          "type": "STRING",
+          "defaultValue": "p",
+          "menu": "tags"
+        },
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "Hello"
+        }
+      }
+    },
+    {
+      "opcode": "addContent",
+      "blockType": "COMMAND",
+      "text": "add [CONTENT]",
+      "description": "Adds escaped text, or an HTML fragment from a reporter block.",
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "Hello"
+        }
+      }
+    },
+    {
+      "opcode": "addPart",
+      "blockType": "COMMAND",
+      "text": "add part [NAME]",
+      "description": "Adds a part that was built before.",
+      "arguments": {
+        "NAME": {
+          "type": "STRING",
+          "defaultValue": "card"
+        }
+      }
+    },
+    {
+      "opcode": "setElementAttribute",
+      "blockType": "COMMAND",
+      "text": "set [NAME] of this element to [VALUE]",
+      "description": "Sets a safe attribute of the element that surrounds the block.",
+      "arguments": {
+        "NAME": {
+          "type": "STRING",
+          "defaultValue": "class"
+        },
+        "VALUE": {
+          "type": "STRING",
+          "defaultValue": "card"
+        }
+      }
+    },
+    {
+      "opcode": "addStyle",
+      "blockType": "COMMAND",
+      "text": "add style [CSS]",
+      "description": "Adds CSS to the head of the page, or to the part.",
+      "arguments": {
+        "CSS": {
+          "type": "STRING",
+          "defaultValue": ".card { color: red; }"
+        }
+      }
+    },
+    {
+      "opcode": "builtHtml",
+      "blockType": "REPORTER",
+      "text": "HTML of [NAME]",
+      "description": "Returns the final HTML text of a page or part that was built before.",
+      "arguments": {
+        "NAME": {
+          "type": "STRING",
+          "defaultValue": "page"
+        }
+      }
+    },
+    {
       "opcode": "text",
       "blockType": "REPORTER",
       "text": "text [TEXT]",
       "description": "Creates an escaped HTML text fragment.",
-      "arguments": {"TEXT": {"type": "STRING", "defaultValue": "Hello <world>"}}
+      "arguments": {
+        "TEXT": {
+          "type": "STRING",
+          "defaultValue": "Hello <world>"
+        }
+      }
     },
     {
       "opcode": "element",
@@ -14,8 +141,14 @@
       "text": "element [TAG] content [CONTENT]",
       "description": "Creates a valid HTML element with escaped structured content.",
       "arguments": {
-        "TAG": {"type": "STRING", "defaultValue": "section"},
-        "CONTENT": {"type": "STRING", "defaultValue": ""}
+        "TAG": {
+          "type": "STRING",
+          "defaultValue": "section"
+        },
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
       }
     },
     {
@@ -24,9 +157,18 @@
       "text": "[ELEMENT] with attribute [NAME] = [VALUE]",
       "description": "Returns a new element with a safe escaped attribute value.",
       "arguments": {
-        "ELEMENT": {"type": "STRING", "defaultValue": ""},
-        "NAME": {"type": "STRING", "defaultValue": "class"},
-        "VALUE": {"type": "STRING", "defaultValue": "card"}
+        "ELEMENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        },
+        "NAME": {
+          "type": "STRING",
+          "defaultValue": "class"
+        },
+        "VALUE": {
+          "type": "STRING",
+          "defaultValue": "card"
+        }
       }
     },
     {
@@ -35,8 +177,14 @@
       "text": "[LEFT] followed by [RIGHT]",
       "description": "Creates a fragment sequence from two HTML fragments.",
       "arguments": {
-        "LEFT": {"type": "STRING", "defaultValue": ""},
-        "RIGHT": {"type": "STRING", "defaultValue": ""}
+        "LEFT": {
+          "type": "STRING",
+          "defaultValue": ""
+        },
+        "RIGHT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
       }
     },
     {
@@ -44,14 +192,24 @@
       "blockType": "REPORTER",
       "text": "render HTML [FRAGMENT]",
       "description": "Renders an HTML fragment to final HTML text without updating stored validation errors.",
-      "arguments": {"FRAGMENT": {"type": "STRING", "defaultValue": ""}}
+      "arguments": {
+        "FRAGMENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
+      }
     },
     {
       "opcode": "renderWithValidation",
       "blockType": "REPORTER",
       "text": "render HTML with validation [FRAGMENT]",
       "description": "Validates an HTML fragment, stores any validation errors, and renders final HTML text.",
-      "arguments": {"FRAGMENT": {"type": "STRING", "defaultValue": ""}}
+      "arguments": {
+        "FRAGMENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
+      }
     },
     {
       "opcode": "lastValidationErrors",
@@ -72,14 +230,24 @@
       "blockType": "REPORTER",
       "text": "validate HTML [FRAGMENT]",
       "description": "Returns simple validation diagnostics for an HTML fragment.",
-      "arguments": {"FRAGMENT": {"type": "STRING", "defaultValue": ""}}
+      "arguments": {
+        "FRAGMENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
+      }
     },
     {
       "opcode": "isValidHtml",
       "blockType": "BOOLEAN",
       "text": "HTML [FRAGMENT] is valid?",
       "description": "Reports whether simple validation found no HTML errors.",
-      "arguments": {"FRAGMENT": {"type": "STRING", "defaultValue": ""}}
+      "arguments": {
+        "FRAGMENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
+      }
     },
     {
       "opcode": "link",
@@ -87,8 +255,14 @@
       "text": "link [CONTENT] URL [URL]",
       "description": "Creates an anchor with a conservatively validated URL.",
       "arguments": {
-        "CONTENT": {"type": "STRING", "defaultValue": "TurboWarp"},
-        "URL": {"type": "STRING", "defaultValue": "https://turbowarp.org/"}
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "TurboWarp"
+        },
+        "URL": {
+          "type": "STRING",
+          "defaultValue": "https://turbowarp.org/"
+        }
       }
     },
     {
@@ -97,8 +271,14 @@
       "text": "external link [CONTENT] URL [URL]",
       "description": "Creates an anchor that opens in a new tab with safe rel attributes.",
       "arguments": {
-        "CONTENT": {"type": "STRING", "defaultValue": "TurboWarp"},
-        "URL": {"type": "STRING", "defaultValue": "https://turbowarp.org/"}
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "TurboWarp"
+        },
+        "URL": {
+          "type": "STRING",
+          "defaultValue": "https://turbowarp.org/"
+        }
       }
     },
     {
@@ -107,8 +287,14 @@
       "text": "image URL [SRC] alt [ALT]",
       "description": "Creates a void image element with safe src and escaped alt text.",
       "arguments": {
-        "SRC": {"type": "STRING", "defaultValue": "/status.png"},
-        "ALT": {"type": "STRING", "defaultValue": "status"}
+        "SRC": {
+          "type": "STRING",
+          "defaultValue": "/status.png"
+        },
+        "ALT": {
+          "type": "STRING",
+          "defaultValue": "status"
+        }
       }
     },
     {
@@ -117,10 +303,22 @@
       "text": "TurboWarp project [PROJECT_ID] iframe title [TITLE] width [WIDTH] height [HEIGHT]",
       "description": "Creates a safe iframe for playing a TurboWarp project.",
       "arguments": {
-        "PROJECT_ID": {"type": "STRING", "defaultValue": "414716080"},
-        "TITLE": {"type": "STRING", "defaultValue": "TurboWarp project"},
-        "WIDTH": {"type": "STRING", "defaultValue": "482"},
-        "HEIGHT": {"type": "STRING", "defaultValue": "412"}
+        "PROJECT_ID": {
+          "type": "STRING",
+          "defaultValue": "414716080"
+        },
+        "TITLE": {
+          "type": "STRING",
+          "defaultValue": "TurboWarp project"
+        },
+        "WIDTH": {
+          "type": "STRING",
+          "defaultValue": "482"
+        },
+        "HEIGHT": {
+          "type": "STRING",
+          "defaultValue": "412"
+        }
       }
     },
     {
@@ -129,10 +327,22 @@
       "text": "Scratch project [PROJECT_ID] iframe title [TITLE] width [WIDTH] height [HEIGHT]",
       "description": "Creates a safe iframe for playing a Scratch project.",
       "arguments": {
-        "PROJECT_ID": {"type": "STRING", "defaultValue": "104"},
-        "TITLE": {"type": "STRING", "defaultValue": "Scratch project"},
-        "WIDTH": {"type": "STRING", "defaultValue": "485"},
-        "HEIGHT": {"type": "STRING", "defaultValue": "402"}
+        "PROJECT_ID": {
+          "type": "STRING",
+          "defaultValue": "104"
+        },
+        "TITLE": {
+          "type": "STRING",
+          "defaultValue": "Scratch project"
+        },
+        "WIDTH": {
+          "type": "STRING",
+          "defaultValue": "485"
+        },
+        "HEIGHT": {
+          "type": "STRING",
+          "defaultValue": "402"
+        }
       }
     },
     {
@@ -141,10 +351,22 @@
       "text": "packaged TurboWarp project iframe URL [SRC] title [TITLE] width [WIDTH] height [HEIGHT]",
       "description": "Creates a safe iframe for playing a same-site TurboWarp Packager HTML file.",
       "arguments": {
-        "SRC": {"type": "STRING", "defaultValue": "./project.html"},
-        "TITLE": {"type": "STRING", "defaultValue": "Packaged TurboWarp project"},
-        "WIDTH": {"type": "STRING", "defaultValue": "480"},
-        "HEIGHT": {"type": "STRING", "defaultValue": "360"}
+        "SRC": {
+          "type": "STRING",
+          "defaultValue": "./project.html"
+        },
+        "TITLE": {
+          "type": "STRING",
+          "defaultValue": "Packaged TurboWarp project"
+        },
+        "WIDTH": {
+          "type": "STRING",
+          "defaultValue": "480"
+        },
+        "HEIGHT": {
+          "type": "STRING",
+          "defaultValue": "360"
+        }
       }
     },
     {
@@ -152,161 +374,276 @@
       "blockType": "REPORTER",
       "text": "html [CONTENT]",
       "description": "Creates an html element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": ""}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
+      }
     },
     {
       "opcode": "head",
       "blockType": "REPORTER",
       "text": "head [CONTENT]",
       "description": "Creates a head element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": ""}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
+      }
     },
     {
       "opcode": "body",
       "blockType": "REPORTER",
       "text": "body [CONTENT]",
       "description": "Creates a body element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": ""}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
+      }
     },
     {
       "opcode": "title",
       "blockType": "REPORTER",
       "text": "title [CONTENT]",
       "description": "Creates a title element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": "Status"}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "Status"
+        }
+      }
     },
     {
       "opcode": "style",
       "blockType": "REPORTER",
       "text": "style [CSS]",
       "description": "Creates a style element for educational CSS.",
-      "arguments": {"CSS": {"type": "STRING", "defaultValue": ".card { color: red; }"}}
+      "arguments": {
+        "CSS": {
+          "type": "STRING",
+          "defaultValue": ".card { color: red; }"
+        }
+      }
     },
     {
       "opcode": "h1",
       "blockType": "REPORTER",
       "text": "h1 [CONTENT]",
       "description": "Creates an h1 element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": "Server status"}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "Server status"
+        }
+      }
     },
     {
       "opcode": "h2",
       "blockType": "REPORTER",
       "text": "h2 [CONTENT]",
       "description": "Creates an h2 element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": "Heading"}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "Heading"
+        }
+      }
     },
     {
       "opcode": "h3",
       "blockType": "REPORTER",
       "text": "h3 [CONTENT]",
       "description": "Creates an h3 element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": "Heading"}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "Heading"
+        }
+      }
     },
     {
       "opcode": "h4",
       "blockType": "REPORTER",
       "text": "h4 [CONTENT]",
       "description": "Creates an h4 element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": "Heading"}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "Heading"
+        }
+      }
     },
     {
       "opcode": "h5",
       "blockType": "REPORTER",
       "text": "h5 [CONTENT]",
       "description": "Creates an h5 element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": "Heading"}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "Heading"
+        }
+      }
     },
     {
       "opcode": "h6",
       "blockType": "REPORTER",
       "text": "h6 [CONTENT]",
       "description": "Creates an h6 element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": "Heading"}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "Heading"
+        }
+      }
     },
     {
       "opcode": "p",
       "blockType": "REPORTER",
       "text": "p [CONTENT]",
       "description": "Creates a paragraph element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": "Ready"}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "Ready"
+        }
+      }
     },
     {
       "opcode": "div",
       "blockType": "REPORTER",
       "text": "div [CONTENT]",
       "description": "Creates a div element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": ""}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
+      }
     },
     {
       "opcode": "span",
       "blockType": "REPORTER",
       "text": "span [CONTENT]",
       "description": "Creates a span element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": ""}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
+      }
     },
     {
       "opcode": "ul",
       "blockType": "REPORTER",
       "text": "ul [CONTENT]",
       "description": "Creates an unordered list element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": ""}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
+      }
     },
     {
       "opcode": "ol",
       "blockType": "REPORTER",
       "text": "ol [CONTENT]",
       "description": "Creates an ordered list element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": ""}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
+      }
     },
     {
       "opcode": "li",
       "blockType": "REPORTER",
       "text": "li [CONTENT]",
       "description": "Creates a list item element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": "item"}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "item"
+        }
+      }
     },
     {
       "opcode": "table",
       "blockType": "REPORTER",
       "text": "table [CONTENT]",
       "description": "Creates a table element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": ""}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
+      }
     },
     {
       "opcode": "tr",
       "blockType": "REPORTER",
       "text": "tr [CONTENT]",
       "description": "Creates a table row element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": ""}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
+      }
     },
     {
       "opcode": "th",
       "blockType": "REPORTER",
       "text": "th [CONTENT]",
       "description": "Creates a table header cell element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": "Name"}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "Name"
+        }
+      }
     },
     {
       "opcode": "td",
       "blockType": "REPORTER",
       "text": "td [CONTENT]",
       "description": "Creates a table data cell element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": "Value"}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "Value"
+        }
+      }
     },
     {
       "opcode": "form",
       "blockType": "REPORTER",
       "text": "form [CONTENT]",
       "description": "Creates a form element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": ""}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
+      }
     },
     {
       "opcode": "label",
       "blockType": "REPORTER",
       "text": "label [CONTENT]",
       "description": "Creates a label element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": "Name"}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "Name"
+        }
+      }
     },
     {
       "opcode": "input",
@@ -320,28 +657,78 @@
       "blockType": "REPORTER",
       "text": "textarea [CONTENT]",
       "description": "Creates a textarea element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": ""}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
+      }
     },
     {
       "opcode": "select",
       "blockType": "REPORTER",
       "text": "select [CONTENT]",
       "description": "Creates a select element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": ""}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": ""
+        }
+      }
     },
     {
       "opcode": "option",
       "blockType": "REPORTER",
       "text": "option [CONTENT]",
       "description": "Creates an option element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": "Choice"}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "Choice"
+        }
+      }
     },
     {
       "opcode": "button",
       "blockType": "REPORTER",
       "text": "button [CONTENT]",
       "description": "Creates a button element.",
-      "arguments": {"CONTENT": {"type": "STRING", "defaultValue": "Submit"}}
+      "arguments": {
+        "CONTENT": {
+          "type": "STRING",
+          "defaultValue": "Submit"
+        }
+      }
     }
-  ]
+  ],
+  "menus": {
+    "tags": {
+      "acceptReporters": true,
+      "items": [
+        "header",
+        "main",
+        "footer",
+        "nav",
+        "section",
+        "article",
+        "div",
+        "h1",
+        "h2",
+        "h3",
+        "p",
+        "span",
+        "a",
+        "ul",
+        "ol",
+        "li",
+        "table",
+        "tr",
+        "th",
+        "td",
+        "form",
+        "label",
+        "button"
+      ]
+    }
+  }
 }
