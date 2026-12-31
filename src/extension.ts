@@ -1,6 +1,6 @@
 import {extensionConfig} from './config';
 import definitions from './block-definitions.json';
-import {isJapanese, japanese, japaneseName, japaneseTags} from './japanese.js';
+import {isJapanese, japanese, japaneseName, japaneseSecond, japaneseTags} from './japanese.js';
 import {
   body,
   button,
@@ -64,6 +64,10 @@ interface BlockDefinition {
   opcode: string;
   blockType: BlockTypeName;
   text: string;
+  /** The label between the first group of blocks inside and the second. */
+  secondText?: string;
+  /** Kept for saved projects only. */
+  hideFromPalette?: boolean;
   description: string;
   arguments: Record<string, DefinitionArgument>;
 }
@@ -73,7 +77,7 @@ const DOCTYPE = '<!doctype html>';
 const blockDefinitions = definitions.blocks as readonly BlockDefinition[];
 /** Blocks that build a tree follow the running script, which a sandboxed extension cannot see. */
 const treeOpcodes: ReadonlySet<string> = new Set([
-  'buildPage', 'buildPart', 'nestElement', 'addElement', 'addContent', 'addPart', 'setElementAttribute', 'addStyle', 'builtHtml'
+  'buildHtmlPage', 'buildPage', 'buildPart', 'setPageTitle', 'nestElement', 'addElement', 'addContent', 'addPart', 'setElementAttribute', 'addStyle', 'builtHtml'
 ]);
 
 interface Built {
@@ -100,10 +104,24 @@ export class HtmlExtension implements TurboWarpExtension {
     };
   }
 
+  /** The blocks inside come in two groups, as those of `if else` do: the head, and the body. */
+  public buildHtmlPage(args: {NAME: unknown}, util: ScratchBlockUtility): void {
+    this.nest(
+      util,
+      (tree) => tree.openPage({title: Scratch.Cast.toString(args.NAME)}),
+      (tree) => this.keep(util, args.NAME, {fragment: tree.closePage(), isPage: true}),
+      (tree) => tree.openBody()
+    );
+  }
+
+  /** The earlier form of `buildHtmlPage`. Its only group of blocks is the body. */
   public buildPage(args: {NAME: unknown; TITLE: unknown}, util: ScratchBlockUtility): void {
     this.nest(
       util,
-      (tree) => tree.openPage({title: Scratch.Cast.toString(args.TITLE)}),
+      (tree) => {
+        tree.openPage({title: Scratch.Cast.toString(args.TITLE)});
+        tree.openBody();
+      },
       (tree) => this.keep(util, args.NAME, {fragment: tree.closePage(), isPage: true})
     );
   }
@@ -114,6 +132,10 @@ export class HtmlExtension implements TurboWarpExtension {
       (tree) => tree.openPart(),
       (tree, depth) => this.keep(util, args.NAME, {fragment: tree.closeTo(depth), isPage: false})
     );
+  }
+
+  public setPageTitle(args: {TITLE: unknown}, util: ScratchBlockUtility): void {
+    this.treeOf(util).setTitle(Scratch.Cast.toString(args.TITLE));
   }
 
   public nestElement(args: {TAG: unknown}, util: ScratchBlockUtility): void {
@@ -365,16 +387,27 @@ export class HtmlExtension implements TurboWarpExtension {
     return encode(button(decodeOrText(args.CONTENT)));
   }
 
-  /** Runs twice for each use of a C-shaped block: before the blocks inside, and after them. */
+  /**
+   * Runs before the blocks inside a C-shaped block, and after them. With `openSecond`, the block has a
+   * second group of blocks, and also runs between the two.
+   */
   private nest(
     util: ScratchBlockUtility,
     open: (tree: HtmlTree) => void,
-    close: (tree: HtmlTree, depth: number) => void
+    close: (tree: HtmlTree, depth: number) => void,
+    openSecond?: (tree: HtmlTree) => void
   ): void {
     const tree = this.treeOf(util);
     const depth = util.stackFrame.htmlDepth;
     if (typeof depth === 'number') {
+      if (openSecond && !util.stackFrame.htmlSecond) {
+        openSecond(tree);
+        util.stackFrame.htmlSecond = true;
+        util.startBranch(2, 'immediate');
+        return;
+      }
       delete util.stackFrame.htmlDepth;
+      delete util.stackFrame.htmlSecond;
       close(tree, depth);
       return;
     }
@@ -409,10 +442,18 @@ export class HtmlExtension implements TurboWarpExtension {
   }
 
   private toScratchBlock(block: BlockDefinition): Record<string, unknown> {
+    const inJapanese = isJapanese(Scratch.translate);
+    const label = (inJapanese ? japanese[block.opcode] : undefined) ?? Scratch.translate(block.text);
     return {
       opcode: block.opcode,
       blockType: Scratch.BlockType[block.blockType],
-      text: (isJapanese(Scratch.translate) ? japanese[block.opcode] : undefined) ?? Scratch.translate(block.text),
+      ...(block.secondText === undefined
+        ? {text: label}
+        : {
+            text: [label, (inJapanese ? japaneseSecond[block.opcode] : undefined) ?? Scratch.translate(block.secondText)],
+            branchCount: 2
+          }),
+      ...(block.hideFromPalette ? {hideFromPalette: true} : {}),
       // These blocks run once, so they do not show the arrow of a loop.
       ...(block.blockType === 'LOOP' ? {branchIconURI: null} : {}),
       arguments: Object.fromEntries(

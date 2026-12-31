@@ -10,6 +10,7 @@ interface BlockDefinition {
   opcode: string;
   blockType: string;
   text: string;
+  secondText?: string;
   description: string;
   arguments: Record<string, BlockArgument>;
 }
@@ -53,7 +54,7 @@ function renderBlock(block: BlockDefinition): string {
     ]);
   }
   return [
-    `### \`${block.text}\``,
+    `### \`${[block.text, block.secondText].filter(Boolean).join(' / ').replaceAll('\n', ' / ')}\``,
     '',
     block.description,
     '',

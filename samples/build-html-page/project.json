@@ -1,0 +1,348 @@
+{
+  "targets": [
+    {
+      "isStage": true,
+      "name": "Stage",
+      "variables": {
+        "sample-state": [
+          "Sample state",
+          ""
+        ],
+        "html": [
+          "HTML output",
+          ""
+        ]
+      },
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "b1": {
+          "opcode": "event_whenflagclicked",
+          "parent": null,
+          "next": "b2",
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 35,
+          "y": 35
+        },
+        "b2": {
+          "opcode": "data_setvariableto",
+          "parent": "b1",
+          "next": "page",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                10,
+                "Running"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Sample state",
+              "sample-state"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "page": {
+          "opcode": "kubohiroyahtml_buildHtmlPage",
+          "parent": "b2",
+          "next": "out",
+          "inputs": {
+            "NAME": [
+              1,
+              [
+                10,
+                "page"
+              ]
+            ],
+            "SUBSTACK": [
+              2,
+              "heading"
+            ],
+            "SUBSTACK2": [
+              2,
+              "card"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "style": {
+          "opcode": "kubohiroyahtml_addStyle",
+          "parent": "heading",
+          "next": null,
+          "inputs": {
+            "CSS": [
+              1,
+              [
+                10,
+                ".card { color: teal; }"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "card": {
+          "opcode": "kubohiroyahtml_nestElement",
+          "parent": "page",
+          "next": null,
+          "inputs": {
+            "TAG": [
+              1,
+              "m1"
+            ],
+            "SUBSTACK": [
+              2,
+              "class"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "m1": {
+          "opcode": "kubohiroyahtml_menu_tags",
+          "parent": "card",
+          "next": null,
+          "inputs": {},
+          "fields": {
+            "tags": [
+              "section",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "class": {
+          "opcode": "kubohiroyahtml_setElementAttribute",
+          "parent": "card",
+          "next": "title",
+          "inputs": {
+            "NAME": [
+              1,
+              [
+                10,
+                "class"
+              ]
+            ],
+            "VALUE": [
+              1,
+              [
+                10,
+                "card"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "title": {
+          "opcode": "kubohiroyahtml_addElement",
+          "parent": "class",
+          "next": "text",
+          "inputs": {
+            "TAG": [
+              1,
+              "m2"
+            ],
+            "CONTENT": [
+              1,
+              [
+                10,
+                "Demo"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "m2": {
+          "opcode": "kubohiroyahtml_menu_tags",
+          "parent": "title",
+          "next": null,
+          "inputs": {},
+          "fields": {
+            "tags": [
+              "h1",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "text": {
+          "opcode": "kubohiroyahtml_addElement",
+          "parent": "title",
+          "next": null,
+          "inputs": {
+            "TAG": [
+              1,
+              "m3"
+            ],
+            "CONTENT": [
+              1,
+              [
+                10,
+                "Hello <world>"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "m3": {
+          "opcode": "kubohiroyahtml_menu_tags",
+          "parent": "text",
+          "next": null,
+          "inputs": {},
+          "fields": {
+            "tags": [
+              "p",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "out": {
+          "opcode": "data_setvariableto",
+          "parent": "page",
+          "next": "done",
+          "inputs": {
+            "VALUE": [
+              3,
+              "html",
+              [
+                10,
+                ""
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "HTML output",
+              "html"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "html": {
+          "opcode": "kubohiroyahtml_builtHtml",
+          "parent": "out",
+          "next": null,
+          "inputs": {
+            "NAME": [
+              1,
+              [
+                10,
+                "page"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "done": {
+          "opcode": "data_setvariableto",
+          "parent": "out",
+          "next": null,
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                10,
+                "Ready"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Sample state",
+              "sample-state"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "heading": {
+          "opcode": "kubohiroyahtml_setPageTitle",
+          "parent": "page",
+          "next": "style",
+          "inputs": {
+            "TITLE": [
+              1,
+              [
+                10,
+                "My page"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "assetId": "",
+          "name": "Instructions",
+          "bitmapResolution": 1,
+          "md5ext": "backdrop.svg",
+          "dataFormat": "svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 180
+        }
+      ],
+      "sounds": [],
+      "volume": 100,
+      "layerOrder": 0,
+      "tempo": 60,
+      "videoTransparency": 50,
+      "videoState": "off",
+      "textToSpeechLanguage": null
+    }
+  ],
+  "monitors": [
+    {
+      "id": "html",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "HTML output"
+      },
+      "spriteName": null,
+      "value": "",
+      "width": 0,
+      "height": 0,
+      "x": 18,
+      "y": 115,
+      "visible": true,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    }
+  ],
+  "extensions": [],
+  "meta": {
+    "semver": "3.0.0",
+    "vm": "0.2.0",
+    "agent": "TurboWarp Plus minimal samples"
+  }
+}

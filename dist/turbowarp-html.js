@@ -4,7 +4,7 @@
 // By: Hiroya Kubo
 // License: MPL-2.0
 // Unsandboxed: optional
-// Version: 0.8.1
+// Version: 0.8.2
 // Package: @kubohiroya/turbowarp-html
 // Repository: https://github.com/kubohiroya/turbowarp-html
 
@@ -27,10 +27,22 @@ var block_definitions_default = {
 	extensionName: "TurboWarp HTML",
 	blocks: [
 		{
+			"opcode": "buildHtmlPage",
+			"blockType": "LOOP",
+			"text": "build page [NAME]\nhead",
+			"secondText": "body",
+			"description": "Builds a whole page from two groups of blocks: the upper one fills the head, and the lower one fills the body. The page is titled with its name unless the head sets a title.",
+			"arguments": { "NAME": {
+				"type": "STRING",
+				"defaultValue": "page"
+			} }
+		},
+		{
 			"opcode": "buildPage",
 			"blockType": "LOOP",
 			"text": "build page [NAME] titled [TITLE]",
-			"description": "Builds a whole page from the blocks inside, with its head and body.",
+			"hideFromPalette": true,
+			"description": "Earlier form of the block above, whose blocks all fill the body. Projects that use it keep working, but the palette no longer offers it.",
 			"arguments": {
 				"NAME": {
 					"type": "STRING",
@@ -50,6 +62,16 @@ var block_definitions_default = {
 			"arguments": { "NAME": {
 				"type": "STRING",
 				"defaultValue": "card"
+			} }
+		},
+		{
+			"opcode": "setPageTitle",
+			"blockType": "COMMAND",
+			"text": "set title of the page to [TITLE]",
+			"description": "Sets the title in the head of the page that surrounds the block.",
+			"arguments": { "TITLE": {
+				"type": "STRING",
+				"defaultValue": "My page"
 			} }
 		},
 		{
@@ -687,8 +709,10 @@ var block_definitions_default = {
 * share that function, and would erase each other's labels.
 */
 var japanese = {
+	buildHtmlPage: "ページ [NAME] を組み立てる\n情報部分 head",
 	buildPage: "ページ [NAME] を組み立てる 題名 [TITLE]",
 	buildPart: "部品 [NAME] を組み立てる",
+	setPageTitle: "ページの題名を [TITLE] にする",
 	nestElement: "[TAG]",
 	addElement: "[TAG] に [CONTENT] と書く",
 	addContent: "[CONTENT] を置く",
@@ -767,6 +791,8 @@ var japaneseTags = {
 	label: "入力欄の名前",
 	button: "ボタン"
 };
+/** The labels between the two groups of blocks inside, by opcode. Tags are named as in the menu. */
+var japaneseSecond = { buildHtmlPage: "本文 body" };
 var japaneseName = "HTML の組み立て";
 /** Whether the editor shows Japanese. Read on every call, because the language can change. */
 function isJapanese(translate) {
@@ -1172,6 +1198,15 @@ function escapeAttribute(value) {
 }
 //#endregion
 //#region src/tree.ts
+/** The elements that a browser keeps in the head. The title has a method of its own. */
+var HEAD_ELEMENTS = /* @__PURE__ */ new Set([
+	"base",
+	"link",
+	"meta",
+	"noscript",
+	"style",
+	"template"
+]);
 /** Builds HTML from the order in which C-shaped blocks open and close, one tree for each script. */
 var HtmlTree = class {
 	constructor() {
@@ -1186,16 +1221,24 @@ var HtmlTree = class {
 			content: empty
 		});
 	}
+	/** Open a page at its head. `openBody` follows. */
 	openPage({ title }) {
 		if (this.open.length > 0) throw new TypeError("A page cannot be built inside other HTML.");
-		this.head = [
-			withAttribute(element("meta"), "charset", "utf-8"),
-			withAttribute(withAttribute(element("meta"), "name", "viewport"), "content", "width=device-width"),
-			element("title", {
-				kind: "text",
-				value: title
-			})
-		].reduce(concat, empty);
+		this.title = title;
+		this.open.push({
+			shell: element("head"),
+			content: empty
+		});
+	}
+	/** Set the title of the page, from its head or its body. The last title counts. */
+	setTitle(title) {
+		this.current();
+		if (this.title === void 0) throw new TypeError("A title can only be set inside a page.");
+		this.title = title;
+	}
+	/** Close the head of the page, and go on with its body. */
+	openBody() {
+		this.head = this.closeTo(0);
 		this.open.push({
 			shell: element("body"),
 			content: empty
@@ -1211,6 +1254,7 @@ var HtmlTree = class {
 	}
 	add(fragment) {
 		const node = this.requireContainer();
+		if (node.shell?.tagName === "head") requireHeadContent(fragment);
 		node.content = concat(node.content, fragment);
 	}
 	setAttribute(name, value) {
@@ -1225,7 +1269,10 @@ var HtmlTree = class {
 			value: css
 		});
 		this.current();
-		if (this.head) this.head = concat(this.head, style);
+		if (this.head) this.head = {
+			...this.head,
+			children: [...this.head.children, style]
+		};
 		else this.add(style);
 	}
 	/** Close everything opened after `depth`, and return the outermost result. */
@@ -1245,9 +1292,21 @@ var HtmlTree = class {
 	/** Close the page opened at the bottom, with its head. */
 	closePage() {
 		const body = this.closeTo(0);
-		const head = element("head", this.head ?? empty);
+		const head = this.head ?? element("head");
+		const start = [
+			withAttribute(element("meta"), "charset", "utf-8"),
+			withAttribute(withAttribute(element("meta"), "name", "viewport"), "content", "width=device-width"),
+			element("title", {
+				kind: "text",
+				value: this.title ?? ""
+			})
+		];
 		this.head = void 0;
-		return element("html", [head, body]);
+		this.title = void 0;
+		return element("html", [{
+			...head,
+			children: [...start, ...head.children]
+		}, body]);
 	}
 	current() {
 		const node = this.open.at(-1);
@@ -1260,6 +1319,12 @@ var HtmlTree = class {
 		return node;
 	}
 };
+/** A browser moves anything else to the body, together with all that follows it. */
+function requireHeadContent(fragment) {
+	if (fragment.kind === "sequence") fragment.children.forEach(requireHeadContent);
+	if (fragment.kind === "text" && fragment.value.trim() !== "") throw new TypeError("Text cannot be placed in the head. Place it in the body.");
+	if (fragment.kind === "element" && !HEAD_ELEMENTS.has(fragment.tagName)) throw new TypeError(`${fragment.tagName} cannot be placed in the head. Place it in the body.`);
+}
 //#endregion
 //#region src/extension.ts
 var SERIALIZED_PREFIX = "turbowarp-html:v1:";
@@ -1267,8 +1332,10 @@ var DOCTYPE = "<!doctype html>";
 var blockDefinitions = block_definitions_default.blocks;
 /** Blocks that build a tree follow the running script, which a sandboxed extension cannot see. */
 var treeOpcodes = /* @__PURE__ */ new Set([
+	"buildHtmlPage",
 	"buildPage",
 	"buildPart",
+	"setPageTitle",
 	"nestElement",
 	"addElement",
 	"addContent",
@@ -1296,8 +1363,19 @@ var HtmlExtension = class {
 			} }
 		};
 	}
+	/** The blocks inside come in two groups, as those of `if else` do: the head, and the body. */
+	buildHtmlPage(args, util) {
+		this.nest(util, (tree) => tree.openPage({ title: Scratch.Cast.toString(args.NAME) }), (tree) => this.keep(util, args.NAME, {
+			fragment: tree.closePage(),
+			isPage: true
+		}), (tree) => tree.openBody());
+	}
+	/** The earlier form of `buildHtmlPage`. Its only group of blocks is the body. */
 	buildPage(args, util) {
-		this.nest(util, (tree) => tree.openPage({ title: Scratch.Cast.toString(args.TITLE) }), (tree) => this.keep(util, args.NAME, {
+		this.nest(util, (tree) => {
+			tree.openPage({ title: Scratch.Cast.toString(args.TITLE) });
+			tree.openBody();
+		}, (tree) => this.keep(util, args.NAME, {
 			fragment: tree.closePage(),
 			isPage: true
 		}));
@@ -1307,6 +1385,9 @@ var HtmlExtension = class {
 			fragment: tree.closeTo(depth),
 			isPage: false
 		}));
+	}
+	setPageTitle(args, util) {
+		this.treeOf(util).setTitle(Scratch.Cast.toString(args.TITLE));
 	}
 	nestElement(args, util) {
 		this.nest(util, (tree) => tree.openElement(Scratch.Cast.toString(args.TAG)), (tree, depth) => tree.add(tree.closeTo(depth)));
@@ -1465,12 +1546,22 @@ var HtmlExtension = class {
 	button(args) {
 		return encode(button(decodeOrText(args.CONTENT)));
 	}
-	/** Runs twice for each use of a C-shaped block: before the blocks inside, and after them. */
-	nest(util, open, close) {
+	/**
+	* Runs before the blocks inside a C-shaped block, and after them. With `openSecond`, the block has a
+	* second group of blocks, and also runs between the two.
+	*/
+	nest(util, open, close, openSecond) {
 		const tree = this.treeOf(util);
 		const depth = util.stackFrame.htmlDepth;
 		if (typeof depth === "number") {
+			if (openSecond && !util.stackFrame.htmlSecond) {
+				openSecond(tree);
+				util.stackFrame.htmlSecond = true;
+				util.startBranch(2, "immediate");
+				return;
+			}
 			delete util.stackFrame.htmlDepth;
+			delete util.stackFrame.htmlSecond;
 			close(tree, depth);
 			return;
 		}
@@ -1503,10 +1594,16 @@ var HtmlExtension = class {
 		}));
 	}
 	toScratchBlock(block) {
+		const inJapanese = isJapanese(Scratch.translate);
+		const label = (inJapanese ? japanese[block.opcode] : void 0) ?? Scratch.translate(block.text);
 		return {
 			opcode: block.opcode,
 			blockType: Scratch.BlockType[block.blockType],
-			text: (isJapanese(Scratch.translate) ? japanese[block.opcode] : void 0) ?? Scratch.translate(block.text),
+			...block.secondText === void 0 ? { text: label } : {
+				text: [label, (inJapanese ? japaneseSecond[block.opcode] : void 0) ?? Scratch.translate(block.secondText)],
+				branchCount: 2
+			},
+			...block.hideFromPalette ? { hideFromPalette: true } : {},
 			...block.blockType === "LOOP" ? { branchIconURI: null } : {},
 			arguments: Object.fromEntries(Object.entries(block.arguments).map(([name, argument]) => [name, {
 				type: Scratch.ArgumentType[argument.type],

@@ -58,6 +58,16 @@
       ]
     },
     {
+      "opcode": "buildHtmlPage",
+      "blockType": "LOOP",
+      "arguments": [
+        {
+          "id": "NAME",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
       "opcode": "buildPage",
       "blockType": "LOOP",
       "arguments": [
@@ -441,6 +451,16 @@
         },
         {
           "id": "VALUE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "setPageTitle",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "TITLE",
           "type": "STRING"
         }
       ]
