@@ -68,7 +68,7 @@ pnpm install --frozen-lockfile
 The package is version-pinned when used from npm:
 
 ```bash
-pnpm add --save-exact @kubohiroya/turbowarp-html@0.8.2
+pnpm add --save-exact @kubohiroya/turbowarp-html@0.8.3
 ```
 
 ## Quick Start

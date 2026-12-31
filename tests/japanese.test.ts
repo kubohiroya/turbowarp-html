@@ -17,6 +17,12 @@ describe('Japanese labels', () => {
     expect(label.replace(/\[[A-Z_]+\]/gu, '').replace(NAMES, '')).not.toMatch(/[A-Za-z]/u);
   });
 
+  it('never starts a label with a digit', () => {
+    // The editor puts the icon of the extension before the label as `%2`, so `1行` would be read as `%21`:
+    // the block cannot be made, and the palette stops before it places any block.
+    for (const label of [...Object.values(japanese), ...definitions.blocks.map(({text}) => text)]) expect(label).not.toMatch(/^\d/u);
+  });
+
   it('labels the second group of every block that has one', () => {
     const two = definitions.blocks.filter((block) => 'secondText' in block).map(({opcode}) => opcode);
     expect(Object.keys(japaneseSecond)).toEqual(two);

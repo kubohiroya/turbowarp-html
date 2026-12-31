@@ -54,7 +54,7 @@ export const japanese: Readonly<Record<string, string>> = {
   td: '表のセル [CONTENT]',
   form: '入力フォーム [CONTENT]',
   label: '入力欄の名前 [CONTENT]',
-  input: '1行の入力欄',
+  input: '入力欄（1行）',
   textarea: '複数行の入力欄 [CONTENT]',
   select: '選択メニュー [CONTENT]',
   option: '選択肢 [CONTENT]',
