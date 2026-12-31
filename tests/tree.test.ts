@@ -33,6 +33,18 @@ const surround = (run: (util: ReturnType<typeof utility>) => void, steps: Step[]
   run(util);
   expect(util.startBranch).toHaveBeenCalledTimes(1);
 };
+/** Run a block with two groups of blocks inside, as the VM does. */
+const twoPart = (NAME: string, head: Step[], body: Step[]): Step => (thread) => {
+  const util = utility(thread);
+  const run = () => extension.buildHtmlPage({NAME, TITLE: 'A & B'}, util);
+  run();
+  head.forEach((step) => step(thread));
+  run();
+  body.forEach((step) => step(thread));
+  run();
+  expect(util.startBranch.mock.calls).toEqual([[1, 'immediate'], [2, 'immediate']]);
+  expect(util.stackFrame).toEqual({});
+};
 const page = (NAME: string, ...steps: Step[]) => surround((util) => extension.buildPage({NAME, TITLE: 'A & B'}, util), steps);
 const part = (NAME: string, ...steps: Step[]) => surround((util) => extension.buildPart({NAME}, util), steps);
 const tag = (TAG: string, ...steps: Step[]) => surround((util) => extension.nestElement({TAG}, util), steps);
@@ -47,6 +59,33 @@ describe('C-shaped blocks', () => {
   it('nests elements in the order in which the blocks run', () => {
     part('list', tag('ul', attribute('class', 'works'), tag('li', put('<b>')), say('li', 'two')), say('p', 'end'))({});
     expect(htmlOf('list')).toBe('<ul class="works"><li>&lt;b&gt;</li><li>two</li></ul><p>end</p>');
+  });
+
+  it('builds a page from a group of blocks for its head and one for its body', () => {
+    const meta = extension.withAttribute({ELEMENT: extension.element({TAG: 'meta', CONTENT: ''}), NAME: 'name', VALUE: 'author'});
+    const build = twoPart(
+      'page',
+      [attribute('lang', 'en'), css('a{}'), put(meta)],
+      [attribute('class', 'dark'), tag('main', say('h1', 'Hi')), css('b{}')]
+    );
+    const thread = {};
+    build(thread);
+    build(thread);
+    expect(htmlOf('page')).toBe(
+      '<!doctype html><html><head lang="en"><meta charset="utf-8"><meta content="width=device-width" name="viewport">' +
+        '<title>A &amp; B</title><style>a{}</style><meta name="author"><style>b{}</style></head>' +
+        '<body class="dark"><main><h1>Hi</h1></main></body></html>'
+    );
+  });
+
+  it('builds a page whose groups of blocks are both empty', () => {
+    twoPart('page', [], [])({});
+    expect(htmlOf('page')).toMatch(/<title>A &amp; B<\/title><\/head><body><\/body><\/html>$/u);
+  });
+
+  it('closes elements that the head left open before the body starts', () => {
+    twoPart('page', [(thread) => extension.nestElement({TAG: 'noscript'}, utility(thread))], [say('p', 'x')])({});
+    expect(htmlOf('page')).toContain('<noscript></noscript></head><body><p>x</p></body>');
   });
 
   it('builds a page with its head, wherever the style is added', () => {
@@ -93,6 +132,10 @@ describe('C-shaped blocks', () => {
     ['an attribute of a part', part('a', attribute('class', 'x')), 'inside an element'],
     ['content in a void element', part('a', tag('br', put('x'))), 'br cannot contain'],
     ['a page in a part', part('a', page('b')), 'cannot be built inside'],
+    ['a heading in the head', twoPart('a', [say('h1', 'x')], []), 'h1 cannot be placed in the head'],
+    ['an element around others in the head', twoPart('a', [tag('div')], []), 'div cannot be placed in the head'],
+    ['text in the head', twoPart('a', [put('x')], []), 'Text cannot be placed in the head'],
+    ['a page in the head of another', twoPart('a', [twoPart('b', [], [])], []), 'cannot be built inside'],
     ['a missing part', part('a', place('none')), 'No part named none']
   ])('rejects %s', (_name, step, message) => {
     expect(() => step({})).toThrow(message);
@@ -111,12 +154,21 @@ describe('block list', () => {
     expect(all).toEqual(definitions.blocks.map(({opcode}) => opcode));
     stub(false);
     const sandboxed = info().blocks.map(({opcode}) => opcode);
-    expect(all.filter((opcode) => !sandboxed.includes(opcode))).toEqual(all.slice(0, 9));
+    expect(all.filter((opcode) => !sandboxed.includes(opcode))).toEqual(all.slice(0, 10));
     expect(definitions.blocks.filter(({opcode, blockType}) => sandboxed.includes(opcode) && !/REPORTER|BOOLEAN/u.test(blockType))).toEqual([]);
   });
 
   it('shows no loop arrow', () => {
-    expect(info().blocks.filter((block) => block.branchIconURI === null).map(({opcode}) => opcode)).toEqual(['buildPage', 'buildPart', 'nestElement']);
+    expect(info().blocks.filter((block) => block.branchIconURI === null).map(({opcode}) => opcode)).toEqual(['buildHtmlPage', 'buildPage', 'buildPart', 'nestElement']);
+  });
+
+  it('labels both groups of the page block, and offers only that page block in the palette', () => {
+    stub(true, 'ja');
+    const [two, one] = info().blocks;
+    expect(two).toMatchObject({opcode: 'buildHtmlPage', text: ['ページ [NAME] を組み立てる 情報部分 head 題名 [TITLE]', '本文 body'], branchCount: 2});
+    expect(two).not.toHaveProperty('hideFromPalette');
+    expect(one).toMatchObject({opcode: 'buildPage', hideFromPalette: true});
+    expect(one).not.toHaveProperty('branchCount');
   });
 
   it('explains every tag in Japanese', () => {

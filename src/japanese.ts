@@ -4,6 +4,7 @@
  * share that function, and would erase each other's labels.
  */
 export const japanese: Readonly<Record<string, string>> = {
+  buildHtmlPage: 'ページ [NAME] を組み立てる 情報部分 head 題名 [TITLE]',
   buildPage: 'ページ [NAME] を組み立てる 題名 [TITLE]',
   buildPart: '部品 [NAME] を組み立てる',
   nestElement: '[TAG]',
@@ -84,6 +85,11 @@ export const japaneseTags: Readonly<Record<string, string>> = {
   form: '入力フォーム',
   label: '入力欄の名前',
   button: 'ボタン'
+};
+
+/** The labels between the two groups of blocks inside, by opcode. Tags are named as in the menu. */
+export const japaneseSecond: Readonly<Record<string, string>> = {
+  buildHtmlPage: '本文 body'
 };
 
 export const japaneseName = 'HTML の組み立て';

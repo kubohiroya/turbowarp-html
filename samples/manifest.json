@@ -7,6 +7,18 @@
   },
   "samples": [
     {
+      "name": "build-html-page",
+      "title": "Build a page with its head and body",
+      "unsandboxed": true,
+      "checks": [
+        {
+          "variable": "html",
+          "equals": "<!doctype html><html><head><meta charset=\"utf-8\"><meta content=\"width=device-width\" name=\"viewport\"><title>My page</title><style>.card { color: teal; }</style></head><body><section class=\"card\"><h1>Demo</h1><p>Hello &lt;world&gt;</p></section></body></html>"
+        }
+      ],
+      "instructions": "One block takes the blocks for the head in its upper opening, and those for the body in its lower one."
+    },
+    {
       "name": "build-html-card",
       "title": "Build an escaped HTML card",
       "checks": [

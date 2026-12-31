@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-html",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "A safe immutable HTML builder extension for TurboWarp.",
   "author": {
     "name": "Hiroya Kubo",

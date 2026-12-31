@@ -58,6 +58,20 @@
       ]
     },
     {
+      "opcode": "buildHtmlPage",
+      "blockType": "LOOP",
+      "arguments": [
+        {
+          "id": "NAME",
+          "type": "STRING"
+        },
+        {
+          "id": "TITLE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
       "opcode": "buildPage",
       "blockType": "LOOP",
       "arguments": [

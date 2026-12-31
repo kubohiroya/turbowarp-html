@@ -11,10 +11,14 @@ export interface PageOptions {
   readonly title: string;
 }
 
+/** The elements that a browser keeps in the head. The title is an option of the page. */
+const HEAD_ELEMENTS: ReadonlySet<string> = new Set(['base', 'link', 'meta', 'noscript', 'style', 'template']);
+
 /** Builds HTML from the order in which C-shaped blocks open and close, one tree for each script. */
 export class HtmlTree {
   private readonly open: OpenNode[] = [];
-  private head: HtmlFragment | undefined;
+  /** The finished head of the page, while its body is being filled. */
+  private head: HtmlElement | undefined;
 
   public get depth(): number {
     return this.open.length;
@@ -24,13 +28,20 @@ export class HtmlTree {
     this.open.push({shell: undefined, content: empty});
   }
 
+  /** Open a page at its head. `openBody` follows. */
   public openPage({title}: PageOptions): void {
     if (this.open.length > 0) throw new TypeError('A page cannot be built inside other HTML.');
-    this.head = [
+    const content = [
       withAttribute(element('meta'), 'charset', 'utf-8'),
       withAttribute(withAttribute(element('meta'), 'name', 'viewport'), 'content', 'width=device-width'),
       element('title', {kind: 'text', value: title})
     ].reduce<HtmlFragment>(concat, empty);
+    this.open.push({shell: element('head'), content});
+  }
+
+  /** Close the head of the page, and go on with its body. */
+  public openBody(): void {
+    this.head = this.closeTo(0) as HtmlElement;
     this.open.push({shell: element('body'), content: empty});
   }
 
@@ -42,6 +53,7 @@ export class HtmlTree {
 
   public add(fragment: HtmlFragment): void {
     const node = this.requireContainer();
+    if (node.shell?.tagName === 'head') requireHeadContent(fragment);
     node.content = concat(node.content, fragment);
   }
 
@@ -55,7 +67,7 @@ export class HtmlTree {
   public addStyle(css: string): void {
     const style = element('style', {kind: 'text', value: css});
     this.current();
-    if (this.head) this.head = concat(this.head, style);
+    if (this.head) this.head = {...this.head, children: [...this.head.children, style]};
     else this.add(style);
   }
 
@@ -74,7 +86,7 @@ export class HtmlTree {
   /** Close the page opened at the bottom, with its head. */
   public closePage(): HtmlFragment {
     const body = this.closeTo(0);
-    const head = element('head', this.head ?? empty);
+    const head = this.head ?? element('head');
     this.head = undefined;
     return element('html', [head, body]);
   }
@@ -91,5 +103,16 @@ export class HtmlTree {
       throw new TypeError(`${node.shell.tagName} cannot contain other HTML.`);
     }
     return node;
+  }
+}
+
+/** A browser moves anything else to the body, together with all that follows it. */
+function requireHeadContent(fragment: HtmlFragment): void {
+  if (fragment.kind === 'sequence') fragment.children.forEach(requireHeadContent);
+  if (fragment.kind === 'text' && fragment.value.trim() !== '') {
+    throw new TypeError('Text cannot be placed in the head. Place it in the body.');
+  }
+  if (fragment.kind === 'element' && !HEAD_ELEMENTS.has(fragment.tagName)) {
+    throw new TypeError(`${fragment.tagName} cannot be placed in the head. Place it in the body.`);
   }
 }
