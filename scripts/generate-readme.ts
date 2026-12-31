@@ -54,7 +54,7 @@ function renderBlock(block: BlockDefinition): string {
     ]);
   }
   return [
-    `### \`${[block.text, block.secondText].filter(Boolean).join(' / ')}\``,
+    `### \`${[block.text, block.secondText].filter(Boolean).join(' / ').replaceAll('\n', ' / ')}\``,
     '',
     block.description,
     '',

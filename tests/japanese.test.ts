@@ -3,7 +3,7 @@ import definitions from '../src/block-definitions.json' with {type: 'json'};
 import {isJapanese, japanese, japaneseName, japaneseSecond} from '../src/japanese.js';
 
 /** Names that are written the same way in Japanese. The tags follow a Japanese word, as in the menu. */
-const NAMES = /HTTP|HTML|JSON|URL|ID|Markdown|React|TurboWarp|Scratch|(?<=情報部分 )head|(?<=本文 )body/gu;
+const NAMES = /HTTP|HTML|JSON|URL|ID|Markdown|React|TurboWarp|Scratch|(?<=\n情報部分 )head|(?<=本文 )body/gu;
 const placeholders = (text: string): string[] => [...text.matchAll(/\[([A-Z_]+)\]/gu)].map(([, name]) => name ?? '').sort();
 
 describe('Japanese labels', () => {

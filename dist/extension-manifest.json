@@ -64,10 +64,6 @@
         {
           "id": "NAME",
           "type": "STRING"
-        },
-        {
-          "id": "TITLE",
-          "type": "STRING"
         }
       ]
     },
@@ -455,6 +451,16 @@
         },
         {
           "id": "VALUE",
+          "type": "STRING"
+        }
+      ]
+    },
+    {
+      "opcode": "setPageTitle",
+      "blockType": "COMMAND",
+      "arguments": [
+        {
+          "id": "TITLE",
           "type": "STRING"
         }
       ]

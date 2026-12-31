@@ -77,7 +77,7 @@ const DOCTYPE = '<!doctype html>';
 const blockDefinitions = definitions.blocks as readonly BlockDefinition[];
 /** Blocks that build a tree follow the running script, which a sandboxed extension cannot see. */
 const treeOpcodes: ReadonlySet<string> = new Set([
-  'buildHtmlPage', 'buildPage', 'buildPart', 'nestElement', 'addElement', 'addContent', 'addPart', 'setElementAttribute', 'addStyle', 'builtHtml'
+  'buildHtmlPage', 'buildPage', 'buildPart', 'setPageTitle', 'nestElement', 'addElement', 'addContent', 'addPart', 'setElementAttribute', 'addStyle', 'builtHtml'
 ]);
 
 interface Built {
@@ -105,10 +105,10 @@ export class HtmlExtension implements TurboWarpExtension {
   }
 
   /** The blocks inside come in two groups, as those of `if else` do: the head, and the body. */
-  public buildHtmlPage(args: {NAME: unknown; TITLE: unknown}, util: ScratchBlockUtility): void {
+  public buildHtmlPage(args: {NAME: unknown}, util: ScratchBlockUtility): void {
     this.nest(
       util,
-      (tree) => tree.openPage({title: Scratch.Cast.toString(args.TITLE)}),
+      (tree) => tree.openPage({title: Scratch.Cast.toString(args.NAME)}),
       (tree) => this.keep(util, args.NAME, {fragment: tree.closePage(), isPage: true}),
       (tree) => tree.openBody()
     );
@@ -132,6 +132,10 @@ export class HtmlExtension implements TurboWarpExtension {
       (tree) => tree.openPart(),
       (tree, depth) => this.keep(util, args.NAME, {fragment: tree.closeTo(depth), isPage: false})
     );
+  }
+
+  public setPageTitle(args: {TITLE: unknown}, util: ScratchBlockUtility): void {
+    this.treeOf(util).setTitle(Scratch.Cast.toString(args.TITLE));
   }
 
   public nestElement(args: {TAG: unknown}, util: ScratchBlockUtility): void {

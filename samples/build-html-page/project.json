@@ -61,16 +61,9 @@
                 "page"
               ]
             ],
-            "TITLE": [
-              1,
-              [
-                10,
-                "My page"
-              ]
-            ],
             "SUBSTACK": [
               2,
-              "style"
+              "heading"
             ],
             "SUBSTACK2": [
               2,
@@ -83,7 +76,7 @@
         },
         "style": {
           "opcode": "kubohiroyahtml_addStyle",
-          "parent": "page",
+          "parent": "heading",
           "next": null,
           "inputs": {
             "CSS": [
@@ -283,6 +276,23 @@
               "sample-state"
             ]
           },
+          "shadow": false,
+          "topLevel": false
+        },
+        "heading": {
+          "opcode": "kubohiroyahtml_setPageTitle",
+          "parent": "page",
+          "next": "style",
+          "inputs": {
+            "TITLE": [
+              1,
+              [
+                10,
+                "My page"
+              ]
+            ]
+          },
+          "fields": {},
           "shadow": false,
           "topLevel": false
         }

@@ -11,12 +11,13 @@ export interface PageOptions {
   readonly title: string;
 }
 
-/** The elements that a browser keeps in the head. The title is an option of the page. */
+/** The elements that a browser keeps in the head. The title has a method of its own. */
 const HEAD_ELEMENTS: ReadonlySet<string> = new Set(['base', 'link', 'meta', 'noscript', 'style', 'template']);
 
 /** Builds HTML from the order in which C-shaped blocks open and close, one tree for each script. */
 export class HtmlTree {
   private readonly open: OpenNode[] = [];
+  private title: string | undefined;
   /** The finished head of the page, while its body is being filled. */
   private head: HtmlElement | undefined;
 
@@ -31,12 +32,15 @@ export class HtmlTree {
   /** Open a page at its head. `openBody` follows. */
   public openPage({title}: PageOptions): void {
     if (this.open.length > 0) throw new TypeError('A page cannot be built inside other HTML.');
-    const content = [
-      withAttribute(element('meta'), 'charset', 'utf-8'),
-      withAttribute(withAttribute(element('meta'), 'name', 'viewport'), 'content', 'width=device-width'),
-      element('title', {kind: 'text', value: title})
-    ].reduce<HtmlFragment>(concat, empty);
-    this.open.push({shell: element('head'), content});
+    this.title = title;
+    this.open.push({shell: element('head'), content: empty});
+  }
+
+  /** Set the title of the page, from its head or its body. The last title counts. */
+  public setTitle(title: string): void {
+    this.current();
+    if (this.title === undefined) throw new TypeError('A title can only be set inside a page.');
+    this.title = title;
   }
 
   /** Close the head of the page, and go on with its body. */
@@ -87,8 +91,14 @@ export class HtmlTree {
   public closePage(): HtmlFragment {
     const body = this.closeTo(0);
     const head = this.head ?? element('head');
+    const start = [
+      withAttribute(element('meta'), 'charset', 'utf-8'),
+      withAttribute(withAttribute(element('meta'), 'name', 'viewport'), 'content', 'width=device-width'),
+      element('title', {kind: 'text', value: this.title ?? ''})
+    ];
     this.head = undefined;
-    return element('html', [head, body]);
+    this.title = undefined;
+    return element('html', [{...head, children: [...start, ...head.children]}, body]);
   }
 
   private current(): OpenNode {

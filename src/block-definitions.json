@@ -4,17 +4,13 @@
     {
       "opcode": "buildHtmlPage",
       "blockType": "LOOP",
-      "text": "build page [NAME]: head titled [TITLE]",
+      "text": "build page [NAME]\nhead",
       "secondText": "body",
-      "description": "Builds a whole page from two groups of blocks: the upper one fills the head, and the lower one fills the body.",
+      "description": "Builds a whole page from two groups of blocks: the upper one fills the head, and the lower one fills the body. The page is titled with its name unless the head sets a title.",
       "arguments": {
         "NAME": {
           "type": "STRING",
           "defaultValue": "page"
-        },
-        "TITLE": {
-          "type": "STRING",
-          "defaultValue": "My page"
         }
       }
     },
@@ -44,6 +40,18 @@
         "NAME": {
           "type": "STRING",
           "defaultValue": "card"
+        }
+      }
+    },
+    {
+      "opcode": "setPageTitle",
+      "blockType": "COMMAND",
+      "text": "set title of the page to [TITLE]",
+      "description": "Sets the title in the head of the page that surrounds the block.",
+      "arguments": {
+        "TITLE": {
+          "type": "STRING",
+          "defaultValue": "My page"
         }
       }
     },

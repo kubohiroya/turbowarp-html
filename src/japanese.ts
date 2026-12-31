@@ -4,9 +4,10 @@
  * share that function, and would erase each other's labels.
  */
 export const japanese: Readonly<Record<string, string>> = {
-  buildHtmlPage: 'ページ [NAME] を組み立てる 情報部分 head 題名 [TITLE]',
+  buildHtmlPage: 'ページ [NAME] を組み立てる\n情報部分 head',
   buildPage: 'ページ [NAME] を組み立てる 題名 [TITLE]',
   buildPart: '部品 [NAME] を組み立てる',
+  setPageTitle: 'ページの題名を [TITLE] にする',
   nestElement: '[TAG]',
   addElement: '[TAG] に [CONTENT] と書く',
   addContent: '[CONTENT] を置く',

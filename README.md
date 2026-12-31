@@ -51,7 +51,7 @@ Generic `iframe` elements remain unsupported. Use the dedicated Scratch, TurboWa
 
 - `add [CONTENT]` escapes text, and accepts the value of a reporter block such as `image` or `link`.
 - `add style` puts CSS in the head of the page, or in the part.
-- The head accepts styles, and elements such as `meta` and `link` from the `element` reporter. Content that belongs to the body is rejected there. The title, the character set and the viewport are added for you.
+- The head accepts styles, and elements such as `meta` and `link` from the `element` reporter. Content that belongs to the body is rejected there. The character set and the viewport are added for you, and the page is titled with its name unless `set title of the page` says otherwise.
 - `HTML of [NAME]` returns the final text. A script sees what it built itself before what other scripts built with the same name.
 - The blocks belong to the script that runs them. A broadcast starts another script, so its blocks cannot add to this one. Use custom blocks instead.
 
@@ -94,16 +94,15 @@ const responseBody = render(page);
 
 <!-- BEGIN GENERATED BLOCKS -->
 
-### `build page [NAME]: head titled [TITLE] / body`
+### `build page [NAME] / head / body`
 
-Builds a whole page from two groups of blocks: the upper one fills the head, and the lower one fills the body.
+Builds a whole page from two groups of blocks: the upper one fills the head, and the lower one fills the body. The page is titled with its name unless the head sets a title.
 
 | Property | Value |
 |---|---|
 | Type | Loop |
 | Opcode | `buildHtmlPage` |
 | `NAME` | String, default: `page` |
-| `TITLE` | String, default: `My page` |
 
 ### `build page [NAME] titled [TITLE]`
 
@@ -125,6 +124,16 @@ Builds a piece of HTML from the blocks inside, to place in a page or another par
 | Type | Loop |
 | Opcode | `buildPart` |
 | `NAME` | String, default: `card` |
+
+### `set title of the page to [TITLE]`
+
+Sets the title in the head of the page that surrounds the block.
+
+| Property | Value |
+|---|---|
+| Type | Command |
+| Opcode | `setPageTitle` |
+| `TITLE` | String, default: `My page` |
 
 ### `[TAG]`
 

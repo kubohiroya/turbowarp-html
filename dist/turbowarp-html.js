@@ -29,19 +29,13 @@ var block_definitions_default = {
 		{
 			"opcode": "buildHtmlPage",
 			"blockType": "LOOP",
-			"text": "build page [NAME]: head titled [TITLE]",
+			"text": "build page [NAME]\nhead",
 			"secondText": "body",
-			"description": "Builds a whole page from two groups of blocks: the upper one fills the head, and the lower one fills the body.",
-			"arguments": {
-				"NAME": {
-					"type": "STRING",
-					"defaultValue": "page"
-				},
-				"TITLE": {
-					"type": "STRING",
-					"defaultValue": "My page"
-				}
-			}
+			"description": "Builds a whole page from two groups of blocks: the upper one fills the head, and the lower one fills the body. The page is titled with its name unless the head sets a title.",
+			"arguments": { "NAME": {
+				"type": "STRING",
+				"defaultValue": "page"
+			} }
 		},
 		{
 			"opcode": "buildPage",
@@ -68,6 +62,16 @@ var block_definitions_default = {
 			"arguments": { "NAME": {
 				"type": "STRING",
 				"defaultValue": "card"
+			} }
+		},
+		{
+			"opcode": "setPageTitle",
+			"blockType": "COMMAND",
+			"text": "set title of the page to [TITLE]",
+			"description": "Sets the title in the head of the page that surrounds the block.",
+			"arguments": { "TITLE": {
+				"type": "STRING",
+				"defaultValue": "My page"
 			} }
 		},
 		{
@@ -705,9 +709,10 @@ var block_definitions_default = {
 * share that function, and would erase each other's labels.
 */
 var japanese = {
-	buildHtmlPage: "ページ [NAME] を組み立てる 情報部分 head 題名 [TITLE]",
+	buildHtmlPage: "ページ [NAME] を組み立てる\n情報部分 head",
 	buildPage: "ページ [NAME] を組み立てる 題名 [TITLE]",
 	buildPart: "部品 [NAME] を組み立てる",
+	setPageTitle: "ページの題名を [TITLE] にする",
 	nestElement: "[TAG]",
 	addElement: "[TAG] に [CONTENT] と書く",
 	addContent: "[CONTENT] を置く",
@@ -1193,7 +1198,7 @@ function escapeAttribute(value) {
 }
 //#endregion
 //#region src/tree.ts
-/** The elements that a browser keeps in the head. The title is an option of the page. */
+/** The elements that a browser keeps in the head. The title has a method of its own. */
 var HEAD_ELEMENTS = /* @__PURE__ */ new Set([
 	"base",
 	"link",
@@ -1219,18 +1224,17 @@ var HtmlTree = class {
 	/** Open a page at its head. `openBody` follows. */
 	openPage({ title }) {
 		if (this.open.length > 0) throw new TypeError("A page cannot be built inside other HTML.");
-		const content = [
-			withAttribute(element("meta"), "charset", "utf-8"),
-			withAttribute(withAttribute(element("meta"), "name", "viewport"), "content", "width=device-width"),
-			element("title", {
-				kind: "text",
-				value: title
-			})
-		].reduce(concat, empty);
+		this.title = title;
 		this.open.push({
 			shell: element("head"),
-			content
+			content: empty
 		});
+	}
+	/** Set the title of the page, from its head or its body. The last title counts. */
+	setTitle(title) {
+		this.current();
+		if (this.title === void 0) throw new TypeError("A title can only be set inside a page.");
+		this.title = title;
 	}
 	/** Close the head of the page, and go on with its body. */
 	openBody() {
@@ -1289,8 +1293,20 @@ var HtmlTree = class {
 	closePage() {
 		const body = this.closeTo(0);
 		const head = this.head ?? element("head");
+		const start = [
+			withAttribute(element("meta"), "charset", "utf-8"),
+			withAttribute(withAttribute(element("meta"), "name", "viewport"), "content", "width=device-width"),
+			element("title", {
+				kind: "text",
+				value: this.title ?? ""
+			})
+		];
 		this.head = void 0;
-		return element("html", [head, body]);
+		this.title = void 0;
+		return element("html", [{
+			...head,
+			children: [...start, ...head.children]
+		}, body]);
 	}
 	current() {
 		const node = this.open.at(-1);
@@ -1319,6 +1335,7 @@ var treeOpcodes = /* @__PURE__ */ new Set([
 	"buildHtmlPage",
 	"buildPage",
 	"buildPart",
+	"setPageTitle",
 	"nestElement",
 	"addElement",
 	"addContent",
@@ -1348,7 +1365,7 @@ var HtmlExtension = class {
 	}
 	/** The blocks inside come in two groups, as those of `if else` do: the head, and the body. */
 	buildHtmlPage(args, util) {
-		this.nest(util, (tree) => tree.openPage({ title: Scratch.Cast.toString(args.TITLE) }), (tree) => this.keep(util, args.NAME, {
+		this.nest(util, (tree) => tree.openPage({ title: Scratch.Cast.toString(args.NAME) }), (tree) => this.keep(util, args.NAME, {
 			fragment: tree.closePage(),
 			isPage: true
 		}), (tree) => tree.openBody());
@@ -1368,6 +1385,9 @@ var HtmlExtension = class {
 			fragment: tree.closeTo(depth),
 			isPage: false
 		}));
+	}
+	setPageTitle(args, util) {
+		this.treeOf(util).setTitle(Scratch.Cast.toString(args.TITLE));
 	}
 	nestElement(args, util) {
 		this.nest(util, (tree) => tree.openElement(Scratch.Cast.toString(args.TAG)), (tree, depth) => tree.add(tree.closeTo(depth)));
