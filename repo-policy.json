@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "productName": "TurboWarp HTML",
   "packageType": "extension",
+  "author": {
+    "name": "Hiroya Kubo",
+    "email": "hiroya@cuc.ac.jp",
+    "url": "https://github.com/kubohiroya"
+  },
+  "repository": "kubohiroya/turbowarp-html",
   "licensePolicy": "mpl-2.0",
   "readmeLanguages": ["en", "ja"],
   "canonicalReadme": "README.md",
